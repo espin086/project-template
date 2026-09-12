@@ -14,7 +14,8 @@ console = Console()
 
 def _version_callback(value: bool) -> None:
     if value:
-        console.print(__version__)
+        # Plain print: machine-readable, no Rich number colouring under FORCE_COLOR.
+        typer.echo(__version__)
         raise typer.Exit
 
 
