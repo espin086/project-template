@@ -19,6 +19,9 @@ concurrency:
 jobs:
   analyze:
     name: Analyze Python
+    # CodeQL upload needs Code Security, which private org repos only get with GHAS.
+    # Runs on public repos, or when the repo variable CODEQL_ENABLED is "true".
+    if: github.event.repository.visibility == 'public' || vars.CODEQL_ENABLED == 'true'
     runs-on: ubuntu-latest
     permissions:
       security-events: write

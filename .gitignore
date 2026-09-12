@@ -23,3 +23,5 @@ actionlint.tar.gz
 requirements-audit.txt
 .claude/settings.local.json
 CLAUDE.local.md
+gitleaks
+gitleaks.tar.gz

@@ -28,7 +28,10 @@ Nothing publishes twice: PyPI versions are immutable, so the `decide` job is the
    and publish nothing. `workflow_dispatch` to `testpypi` ignores the arm switch.
 5. **Claude review.** Repo (or org) secret `ANTHROPIC_API_KEY`. The `claude` GitHub App is
    already installed org-wide.
-6. **Ruleset.** `scripts/apply-ruleset.sh` applies the same branch rules this template uses:
+6. **CodeQL (optional).** Private org repos need GitHub Advanced Security for code scanning.
+   The CodeQL workflow skips itself unless the repo is public or the repo variable
+   `CODEQL_ENABLED=true`. gitleaks, pip-audit, Trivy and ruff `S` rules run regardless.
+7. **Ruleset.** `scripts/apply-ruleset.sh` applies the same branch rules this template uses:
    PRs required on `main`, no approvals required, `All checks passed` + `PR gates` required,
    no force push, no deletion.
 
