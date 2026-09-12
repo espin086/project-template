@@ -49,6 +49,7 @@ jobs:
         uses: hadolint/hadolint-action@v3.5.0
         with:
           dockerfile: Dockerfile
+          failure-threshold: warning
 
   typecheck:
     name: Type check

@@ -25,7 +25,7 @@ RUN groupadd --system --gid 10001 app \
     && useradd --system --uid 10001 --gid app --create-home app
 COPY --from=build /dist/*.whl /tmp/
 RUN pip install --no-cache-dir /tmp/*.whl && rm -f /tmp/*.whl
-USER app
+USER 10001:10001
 WORKDIR /home/app
 ENTRYPOINT ["project-template"]
 CMD ["--help"]
