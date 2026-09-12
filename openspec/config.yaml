@@ -1,0 +1,29 @@
+schema: spec-driven
+
+context: |
+  Python 3.11+ CLI and library built from the AISL project-template. Pure logic in
+  src/<pkg>/core/ (no I/O, no logging, no env); thin adapters in cli/. Typer + Rich.
+  Tests: pytest, known-answer fixtures, network tests marked and excluded from CI.
+  Design memory lives in the context-lake/ submodule; every proposal links the lake
+  pages it relies on. No change to src/, .github/, .claude/, Dockerfile or pyproject.toml
+  ships without a change folder here. Releases are version-gated pushes to main.
+
+rules:
+  proposal:
+    - State the user-visible outcome first, as a command someone can run.
+    - Always include a "Non-goals" section.
+    - Link every context-lake page and prior change relied on; no bare names.
+  tasks:
+    - Break tasks into chunks of at most ~2 hours.
+    - Every capability task names the test that proves it.
+  specs:
+    - Every requirement has at least one "#### Scenario:" with WHEN / THEN lines.
+
+operations:
+  apply:
+    guidance:
+      - Work one task at a time; run make check before ticking a box.
+      - Add the CHANGELOG [Unreleased] line in the same commit as the code.
+  archive:
+    guidance:
+      - Archive only after the PR merged and the spec deltas are synced to openspec/specs.
