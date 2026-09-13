@@ -8,6 +8,8 @@ Spec-driven: no major change without an OpenSpec change folder. Design memory li
 
 1. `context-lake/README.md` (the lake index) when a task needs a design decision, a rule, or a
    template. Open only the lake pages the index points to. Never read the whole lake.
+   If unavailable, read `docs/CONTEXT-LAKE.md` and this repo's specs. Do not claim lake
+   conformance or fetch private context automatically during a review or build.
 2. `openspec/project.md` and the active change under `openspec/changes/` when implementing.
 3. `.claude/rules/` load on their own; each is under 40 lines and points into the lake.
 4. Skills (`/lake`, `/propose`, `/ship`, `/review-pr`, `/release`) carry the procedures.
