@@ -1,0 +1,113 @@
+"""Each .claude hook runs with fixture JSON and behaves as the harness spec says."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+HOOKS = REPO_ROOT / ".claude" / "hooks"
+
+
+def git(repo: Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=repo, check=True, capture_output=True, text=True
+    ).stdout.strip()
+
+
+@pytest.fixture
+def repo(tmp_path: Path) -> Path:
+    r = tmp_path / "r"
+    r.mkdir()
+    git(r, "init", "-q", "-b", "main")
+    git(r, "config", "user.email", "t@t")
+    git(r, "config", "user.name", "t")
+    (r / "openspec" / "changes").mkdir(parents=True)
+    (r / "src").mkdir()
+    (r / "f").write_text("x")
+    git(r, "add", "-A")
+    git(r, "commit", "-qm", "init")
+    return r
+
+
+def run_hook(name: str, repo: Path, payload: dict[str, object]) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["bash", str(HOOKS / name)],
+        cwd=repo,
+        input=json.dumps(payload),
+        capture_output=True,
+        text=True,
+    )
+
+
+def edit(path: str) -> dict[str, object]:
+    return {"tool_name": "Edit", "tool_input": {"file_path": path}}
+
+
+def bash(command: str) -> dict[str, object]:
+    return {"tool_name": "Bash", "tool_input": {"command": command}}
+
+
+def test_guard_blocks_edit_on_main(repo: Path) -> None:
+    p = run_hook("guard-main-branch.sh", repo, edit("f"))
+    assert p.returncode == 2
+    assert "main" in p.stderr
+
+
+def test_guard_allows_on_branch(repo: Path) -> None:
+    git(repo, "switch", "-qc", "feat/x")
+    assert run_hook("guard-main-branch.sh", repo, edit("f")).returncode == 0
+
+
+def test_guard_allows_readonly_bash_on_main(repo: Path) -> None:
+    assert run_hook("guard-main-branch.sh", repo, bash("git status")).returncode == 0
+
+
+def test_guard_blocks_commit_on_main(repo: Path) -> None:
+    assert run_hook("guard-main-branch.sh", repo, bash("git commit -m x")).returncode == 2
+
+
+def test_openspec_gate_reminds_without_change(repo: Path) -> None:
+    p = run_hook("openspec-gate.sh", repo, edit(str(repo / "src" / "a.py")))
+    assert p.returncode == 0
+    assert "OpenSpec" in p.stdout
+
+
+def test_openspec_gate_silent_with_change(repo: Path) -> None:
+    (repo / "openspec" / "changes" / "0001-x").mkdir()
+    p = run_hook("openspec-gate.sh", repo, edit(str(repo / "src" / "a.py")))
+    assert p.returncode == 0
+    assert p.stdout == ""
+
+
+def test_session_context_reports_missing_lake(repo: Path) -> None:
+    p = run_hook("session-context.sh", repo, {})
+    assert p.returncode == 0
+    assert "missing" in p.stdout
+    assert "branch=main" in p.stdout
+
+
+def test_lake_lookup_silent_without_lake(repo: Path) -> None:
+    p = run_hook("lake-lookup.sh", repo, {"prompt": "where is the storage decision"})
+    assert p.returncode == 0
+    assert p.stdout == ""
+
+
+def test_lake_lookup_returns_paths_only(repo: Path) -> None:
+    lake = repo / "context-lake" / "decisions"
+    lake.mkdir(parents=True)
+    (repo / "context-lake" / "README.md").write_text("# index\n")
+    (lake / "storage.md").write_text("# Storage decision\nWe use sqlite for storage.\n")
+    p = run_hook("lake-lookup.sh", repo, {"prompt": "what did we decide about storage"})
+    assert "context-lake/decisions/storage.md" in p.stdout
+    assert "sqlite" not in p.stdout
+
+
+def test_stop_checklist_reminds(repo: Path) -> None:
+    (repo / "src" / "a.py").write_text("x")
+    p = run_hook("stop-checklist.sh", repo, {})
+    assert "CHANGELOG" in p.stdout
+    assert "openspec" in p.stdout
