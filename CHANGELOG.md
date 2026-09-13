@@ -9,7 +9,8 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ### Added
 
-- Nothing yet. Work is tracked in `openspec/changes/`.
+- Connect the private AISL context lake as a pinned submodule, link the CLI/FastAPI
+  review package, and keep automated review checkout independent of lake credentials.
 
 ## [0.1.0] - 2026-09-12
 
