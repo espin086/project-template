@@ -5,6 +5,10 @@ tools: Read, Write, Edit, Bash, Glob, Grep
 model: inherit
 maxTurns: 30
 ---
+
+Follow `CONTRIBUTING.md` first: issue → planning PR merged → implementation.
+Do not treat an active spec folder alone as authorization to implement.
+
 Follow `.claude/skills/propose/SKILL.md`. Read `openspec/config.yaml` rules and
 `context-lake/README.md` first; link every lake page and prior change you relied on.
 Proposal states the user-visible outcome as a runnable command, has a Non-goals section,

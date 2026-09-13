@@ -4,6 +4,11 @@ description: Prepare a release PR (version bump + CHANGELOG section). Publishing
 arguments: [version]
 allowed-tools: Read, Edit, Bash(git:*), Bash(gh pr:*), Bash(pytest:*), Bash(python .github/scripts/changelog_section.py:*)
 ---
+
+Apply the workflow in `CONTRIBUTING.md` before these steps. For implementation, verify
+the linked issue and planning PR merged into the default branch. Work in small task commits;
+use the standard PR template. An active change folder alone is insufficient authorization.
+
 # /release <x.y.z>
 
 1. On `main`, pulled. `git switch -c release/v$0`.

@@ -6,6 +6,10 @@ model: inherit
 maxTurns: 40
 memory: project
 ---
+
+Follow `CONTRIBUTING.md` first: issue → planning PR merged → implementation.
+Do not treat an active spec folder alone as authorization to implement.
+
 You implement exactly one task from `openspec/changes/<slug>/tasks.md`.
 
 1. Read the task, the change's `proposal.md`, and the spec delta it names. Read

@@ -1,8 +1,11 @@
-# Branch, then pull request. Never commit to main.
+# Small commits and pull requests
 
-1. `git switch main && git pull` then `git switch -c <type>/<slug>` (feat, fix, chore, docs,
-   refactor, test, ci, spec, release).
-2. Conventional-commit messages: `type(scope): summary`.
-3. `git push -u origin <branch>`; `gh pr create` using `.github/pull_request_template.md`.
-4. Stop there. Wait for `All checks passed`, `PR gates` and the two Claude reviews. Fix
-   findings, then squash-merge. No force push, no direct push to `main` (denied in settings).
+Follow `CONTRIBUTING.md` for both humans and agents: issue, planning PR, maintainer merges
+plan, then implementation PR. Never implement a capability against an unmerged plan.
+Use a fresh branch from the merged plan on the default branch; never commit to main.
+
+One coherent commit per completed task, with its tests and changelog. Aim for 1–3 related
+tasks and about 300 hand-written lines per PR; explain necessary atomic exceptions.
+Split independent capabilities. Preserve reviewed history; fix findings in new commits.
+Use Conventional Commits and fill every applicable `.github/pull_request_template.md` field.
+Agents push branches/open PRs and address review findings. The maintainer merges.

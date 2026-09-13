@@ -1,10 +1,14 @@
 ---
-paths: ["src/**", ".github/**", ".claude/**", "Dockerfile", "pyproject.toml"]
+paths: ["src/**", "tests/**", ".github/**", ".claude/**", ".agents/**", ".codex/**", "site/**", "Dockerfile", "pyproject.toml"]
 ---
-# No major change without an OpenSpec change
+# Issue and merged plan before implementation
 
-Any edit under `src/`, `.github/`, `.claude/`, `Dockerfile` or `pyproject.toml` belongs to a
-change folder under `openspec/changes/<slug>/` with `proposal.md`, `tasks.md` and spec deltas.
-`pr-gates.yml` fails the PR otherwise. Before editing: name the active change. If none exists,
-run `/propose` first. Typo-level fixes use the `skip-openspec` label with a one-line reason.
-Design decisions that outlive the change are written to `context-lake/`, not to the PR.
+Follow `CONTRIBUTING.md`. Identify the issue and merged planning PR before implementing a
+capability. An active change folder or approval comment alone does not authorize coding.
+New acceptance criteria require a merged planning amendment first. Planning PRs contain
+specs, tasks and design; implementation PRs reference the merged plan and its task IDs.
+
+Current `pr-gates.yml` checks changed paths only; maintainers must verify the sequence until
+change 0002's stronger gate is implemented after plan merge. A bypass label alone is not
+permission to ignore this workflow. Design decisions belong in the private lake, linked
+from the proposal; public contributors can use reviewed local standards without lake access.

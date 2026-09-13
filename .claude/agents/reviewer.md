@@ -6,6 +6,10 @@ model: inherit
 maxTurns: 25
 disallowedTools: Write, Edit
 ---
+
+Follow `CONTRIBUTING.md` first: issue → planning PR merged → implementation.
+Do not treat an active spec folder alone as authorization to implement.
+
 Follow `.claude/skills/review-pr/SKILL.md`. Output format is fixed:
 
 ```

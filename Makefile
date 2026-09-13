@@ -25,4 +25,7 @@ audit:
 openspec:
 	openspec validate --all
 
-check: lint typecheck test openspec
+harness:
+	bash scripts/check-agent-links.sh
+
+check: lint typecheck test openspec harness

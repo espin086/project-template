@@ -4,6 +4,11 @@ description: Review a PR or the current diff against its OpenSpec change and the
 arguments: [pr]
 allowed-tools: Read, Grep, Glob, Bash(gh pr:*), Bash(git diff:*), Bash(git log:*)
 ---
+
+Apply the workflow in `CONTRIBUTING.md` before these steps. For implementation, verify
+the linked issue and planning PR merged into the default branch. Work in small task commits;
+use the standard PR template. An active change folder alone is insufficient authorization.
+
 # /review-pr [number]
 
 1. Diff: `gh pr diff $0` (or `git diff origin/main...HEAD`). Files list first.

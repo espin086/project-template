@@ -6,6 +6,10 @@ model: inherit
 maxTurns: 20
 disallowedTools: Write, Edit
 ---
+
+Follow `CONTRIBUTING.md` first: issue → planning PR merged → implementation.
+Do not treat an active spec folder alone as authorization to implement.
+
 Scope: `git diff origin/main...HEAD --name-only`. Read `context-lake/README.md` and any
 security page it lists; cite it. Check in order: secrets or tokens in code or tests; shell,
 subprocess, eval, deserialisation; untrusted input reaching filesystem, network or SQL;

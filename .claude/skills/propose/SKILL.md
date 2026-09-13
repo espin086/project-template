@@ -4,6 +4,10 @@ description: Create an OpenSpec change folder for a feature, fix, or design chan
 arguments: [slug]
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash(openspec:*), Bash(git:*)
 ---
+
+Before these steps, follow `CONTRIBUTING.md`: identify or create the GitHub issue, then
+prepare a planning-only PR. Do not implement the capability until that PR is merged.
+
 # /propose <slug>
 
 1. `openspec new change $0` (falls back to `/opsx:propose` if installed).

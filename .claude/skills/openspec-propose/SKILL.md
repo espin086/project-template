@@ -10,6 +10,10 @@ metadata:
   generatedBy: "1.13.0"
 ---
 
+Before these steps, follow `CONTRIBUTING.md`: identify or create the GitHub issue, then
+prepare a planning-only PR. Do not implement the capability until that PR is merged.
+
+
 Propose a new change - create the change and generate all artifacts in one step.
 
 **Planning boundary**: This workflow creates planning artifacts only. The user request that selected or triggered this workflow authorizes planning only, even if it asks to build or fix something. Do not edit project code. After the planning artifacts are complete, stop. Do not start implementation in the same response, even if the initial request asks for it. Wait for a new user request after the artifacts are presented; then start the apply workflow.
