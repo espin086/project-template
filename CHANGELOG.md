@@ -7,6 +7,8 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- Share Claude/Codex instructions and linked skills; standardize issue-first planning, small PRs and hosting inquiry/home-page templates.
+
 ### Added
 
 - Nothing yet. Work is tracked in `openspec/changes/`.

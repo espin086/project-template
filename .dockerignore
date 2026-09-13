@@ -17,3 +17,7 @@ build
 coverage.xml
 .env
 .env.*
+.agents
+.codex
+site
+templates
