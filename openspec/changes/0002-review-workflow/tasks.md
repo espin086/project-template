@@ -21,3 +21,5 @@ Actionlint and shell checks passed; mirror integration fixtures covered drift, s
 rerun/no-op, deletion and exact gitlink retention. Wheel/sdist built and passed strict Twine
 checks, excluding private context and agent/site/template artifacts. Desktop home page
 rendered in Chrome; Pages, cloud deployment and live mirrors remain unactivated.
+
+- [x] Preserve merged connection PR #2 and advance the lake pin to the published review revision.

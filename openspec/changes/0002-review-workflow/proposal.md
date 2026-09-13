@@ -34,3 +34,10 @@ The gate can prevent merges, not observe when a person first typed code locally.
 - Context lake draft ADRs 0017 (home page), 0018 (issue-first), 0019 (shared harness), in context PR #1.
 - https://github.com/AI-Solutions-Lab-LLC/project-template/pull/1#pullrequestreview-5191568846
 - Existing foundation change 0000; current path-only checker in `.github/scripts/check_pr_gates.py`.
+
+## Context link update
+
+Connection PR #2 was merged into this foundation during review. Preserve its nonrecursive
+CI/review behavior and advance the private lake gitlink to `de42bd55f7b2268443fa4e46c13e74f99bdab144`,
+which contains the revised hosting and contribution ADRs. The shared AGENTS entry retains
+missing-access fallback; no private content enters builds or the static site.
