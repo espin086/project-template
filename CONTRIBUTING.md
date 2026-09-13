@@ -1,33 +1,56 @@
 # Contributing
 
-Sole-maintainer repo, but the process is the same for a human or an agent.
+Humans, Claude, and Codex use the same workflow. The maintainer merges PRs; agents do not.
 
-## The loop
+## Issue → merged OpenSpec plan → implementation
 
-1. **Spec first.** Anything that changes `src/`, `.github/`, `.claude/`, `Dockerfile` or
-   `pyproject.toml` starts as an OpenSpec change: `openspec new change <slug>` (or
-   `/opsx:propose` in Claude Code). Write `proposal.md` with the user-visible outcome and
-   non-goals, `tasks.md` with tasks under two hours each, and spec deltas under `specs/`.
-   Design decisions that outlive the change go into `context-lake/`, not the PR body.
-2. **Branch.** `git switch -c feat/<slug>` from an up-to-date `main`. Never commit on `main`;
-   pre-commit and the ruleset both refuse.
-3. **Test, then code.** Every scenario in the spec delta gets a test that names it. Pure logic
-   in `core/`, adapters in `cli/`. `tests/architecture/` enforces the layering.
-4. **Log it.** Add a line under `## [Unreleased]` in `CHANGELOG.md`.
-5. **`make check`** locally. It is the same gate CI runs.
-6. **PR.** Title in Conventional Commits form (`feat(cli): ...`). Fill the template, link the
-   change folder. CI, PR gates and two Claude reviews run automatically. Fix what they find.
-7. **Merge** when `All checks passed` is green. Squash-merge keeps history one line per PR.
-8. **Archive** the change: `openspec archive <slug>` in a follow-up commit, or in the same PR
-   if the work is complete.
+1. **Issue first.** Open a feature/change or bug issue (or find the existing one). Describe
+   the problem, desired behavior, acceptance criteria, and non-goals. Include reproduction
+   and expected/actual results for bugs. Do not put secrets or private customer data in issues.
+2. **Plan in its own PR.** Create `spec/<issue>-<slug>` from the default branch. Write
+   `openspec/changes/<slug>/proposal.md`, `tasks.md`, and scenario deltas under `specs/`.
+   Link the issue, relevant architecture decisions, risks, tests and rollback approach.
+   Mark the PR **planning** using the standard PR template. Link with `Refs #N` so merging
+   the plan does not close the issue. Investigation is allowed; feature code is not.
+3. **Wait for merge.** The maintainer reviews and merges the planning PR into the default
+   branch. Approval without merge is insufficient. Do not begin production implementation
+   while the plan is open. Clarify scope through the issue and revise the plan as needed.
+4. **Implement from the merged plan.** Start `feat/<issue>-<task>` or `fix/<issue>-<task>`
+   from the updated default branch. Verify the plan's merge commit is an ancestor. Link
+   issue, merged planning PR, change folder and task IDs. If acceptance criteria change,
+   merge a separate planning amendment before implementing the affected change.
+5. **Keep review units small.** One coherent commit per completed task, including its test
+   and changelog entry. Aim for 1–3 related tasks per PR and about 300 changed hand-written
+   lines (excluding lock/generated files). Split independent capabilities. Explain necessary
+   exceptions such as an atomic migration; do not omit tests to hit the target. Preserve
+   reviewed history; follow-up fixes are new commits. Plan tasks for roughly two hours or less.
+6. **Verify and open the implementation PR.** Run `make check`, relevant integration/contract
+   tests, and fill every applicable PR-template field. After any Python edit, run
+   `black --line-length=100 <file>` and `isort --profile=black --line-length=100 <file>`.
+   Existing Ruff checks still run; resolve disagreement in favor of the required formatters.
+7. **Review, merge, close.** Fix findings and let the maintainer merge after required checks.
+   Intermediate PRs use `Refs #N`; the final delivered capability uses `Closes #N`.
+   Archive the change after implementation merges and canonical specs reflect the behavior.
 
-## Releasing
+For documentation-only maintenance, use an issue and state the exact scope in the PR.
+A maintainer may approve a narrowly scoped exception with a reason; a bypass label alone
+is not approval to skip planning or start unrelated coding. Automated dependency updates
+need maintainer triage; their existing labels do not authorize a feature implementation.
 
-Bump `src/project_template/__about__.py`, move the `[Unreleased]` notes under a
-`## [x.y.z] - YYYY-MM-DD` heading, merge. `release.yml` does the rest. Details in
-`docs/RELEASING.md`.
+## What currently enforces this
 
-## Labels that bypass a gate
+AGENTS and linked procedures require this sequence. Main's active ruleset requires PRs and
+checks, blocks force pushes/deletions, and has no bypass actors. It has zero required approving
+reviews for the sole maintainer; it is not a second-human approval requirement.
+The current OpenSpec checker only checks changed paths. It does **not** validate a linked issue,
+a merged planning PR, ancestry, substantive exception reasons, or task-sized commits. These
+remain maintainer review checks until the stronger gate in
+[change 0002](openspec/changes/0002-review-workflow/proposal.md) is merged and implemented.
+The pre-existing foundation PR is bootstrap work, not proof of retroactive compliance.
 
-`skip-openspec`, `skip-changelog`. Use them for typo fixes and dependency bumps, and say why
-in the PR body. Dependabot and template-sync PRs carry them automatically.
+## Releasing and enterprise inquiries
+
+Use [release setup](docs/RELEASING.md). Publishing credentials and switches must be configured
+before merging a version bump can publish. Use the hosting inquiry issue form for non-sensitive
+questions; an inquiry is not an accepted feature or contractual hosting commitment. See the
+[home page](site/index.html) and [publication guide](docs/HOME-PAGE.md).

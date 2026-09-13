@@ -22,3 +22,13 @@ body:
     attributes:
       label: Context lake pages this touches
       description: Paths under context-lake/ that constrain or should record this decision.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: What observable behavior would demonstrate that this is solved?
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: A maintainer will triage this issue. The OpenSpec planning PR must merge before implementation starts.
