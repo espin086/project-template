@@ -1,5 +1,7 @@
 # project-template
 
+[Project home page](site/index.html) · [Contribution workflow](CONTRIBUTING.md) · [Claude/Codex harness](docs/AGENT-HARNESS.md) · [Hosting profiles](docs/HOSTING-PROFILES.md)
+
 AI Solutions Lab template for a Python CLI + library repo. Spec-driven (OpenSpec), design
 memory in the shared `context-lake` submodule, Claude Code harness, and a release pipeline
 that ships to PyPI, Docker Hub, GHCR and GitHub Releases from a version bump.
