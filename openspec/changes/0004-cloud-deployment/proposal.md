@@ -60,9 +60,10 @@ Context-lake pages relied on:
 - `context-lake/openspec/project.md` — seeds **ADR-C-001** (Google Cloud; AWS when a client
   requires it), **ADR-C-011** (Terraform, GCS state, applied only through `<tool> infra
   plan|apply`), **ADR-C-012** (Secret Manager via ADC, WIF over service-account keys),
-  **ADR-C-021** (cost guardrails). AWS is not in the lake; the divergence is recorded in
-  `docs/context-lake-drafts/ADR-C-001-cloud-target.md` for the lake PR rather than silently
-  picked (lake `CLAUDE.md`: "Where the lake and sobres disagree, log it").
+  **ADR-C-021** (cost guardrails). AWS was not in the lake; the divergence is recorded in
+  `context-lake/context/30-adr/cloud/ADR-C-001-cloud-target.md` (lake change 0010) rather
+  than silently picked (lake `CLAUDE.md`: "Where the lake and sobres disagree, log it"), with
+  `ADR-C-011-infrastructure-as-code.md` and `ADR-C-012-secrets-in-cloud-mode.md` beside it.
 - `templates/github/cloud-run.yml` (0002) — the manual deploy example this change
   parametrizes (region and registry host become variables).
 

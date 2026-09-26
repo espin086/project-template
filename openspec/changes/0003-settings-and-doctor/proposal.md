@@ -49,8 +49,8 @@ Context-lake pages relied on:
   and **ADR-L-016** (redaction at the formatter).
 - `context-lake/docs/proposals/python-cli-template/hosting-and-automation.md` — "Local, AISL,
   personal, and production secrets" (never commit, prompt, log or cache a value).
-- Lake-ready draft `docs/context-lake-drafts/ADR-L-013-settings-and-doctor.md` (this PR)
-  records the decision for the lake; it is not yet a lake page.
+- `context-lake/context/30-adr/local/ADR-L-013-settings-and-doctor.md` (lake change 0010,
+  `proposed`) records the decision; the submodule pin carries it.
 
 Prior art lifted: `AI-Solutions-Lab-LLC/sobres` changes `0001-foundation-data-and-cli`
 (settings, doctor), `0005-docker-distribution` (`deploy check`, health = doctor),

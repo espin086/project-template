@@ -17,7 +17,7 @@ on GitHub, then `python scripts/rename.py <name>` and `git submodule update --in
 | Release | `.github/workflows/release.yml`, `docs/RELEASING.md` |
 | Settings, doctor, secrets (planned) | `src/<pkg>/{settings,config,doctor}.py`, `secrets/` — change 0003 |
 | Cloud deployment, GCP or AWS (planned) | `src/<pkg>/cloud/`, `deploy/terraform/<target>/` — change 0004; rule `.claude/rules/cloud-deploy.md` |
-| Lake-ready decision drafts | `docs/context-lake-drafts/` (staged for a lake PR; not lake pages yet) |
+| Decisions behind 0003/0004 | `context-lake/context/30-adr/` ADR-L-013, ADR-C-001, ADR-C-011, ADR-C-012 (lake change 0010, `proposed`) |
 
 ## The one architectural rule
 
