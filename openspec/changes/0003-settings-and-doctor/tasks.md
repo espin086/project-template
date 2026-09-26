@@ -9,7 +9,8 @@ commit per task; 1–3 tasks per PR; each task under two hours and named by the 
       `get_setting()`, resolution flag → env → file → default, `ENV_PREFIX` from the package
       name, `display_value()` masking. Keep `hello`.
       Test: `tests/test_settings.py::test_declaration_shape`, `::test_resolution_order`,
-      `::test_secret_name_rule_and_masking`, `::test_declare_rejects_duplicates`.
+      `::test_secret_name_rule_and_masking`, `::test_declare_rejects_duplicates`,
+      `::test_coercion_error_exits_3_naming_the_setting_and_fix`.
 - [ ] **A2. Architecture: no undeclared env reads** — AST scan of `src/` for
       `os.environ[...]`, `os.environ.get(...)`, `os.getenv(...)`; every literal must be a
       declared env name and every reader must be in the allowed set.
@@ -17,10 +18,14 @@ commit per task; 1–3 tasks per PR; each task under two hours and named by the 
       `::test_no_module_touches_os_environ_outside_the_resolution_chain`,
       `::test_every_declared_env_var_starts_with_the_prefix`.
 - [ ] **A3. `config set|show` and `init`** — `init` walks non-advanced settings, no-echo for
-      secrets, writes the file at `0600`; `config show` masks; `config set` refuses a secret
-      value on argv with exit 2 and points at `secrets set`.
+      secrets, writes the file at `0600`; `config show` masks and `--source` names where each
+      value came from; `config set` refuses a secret value on argv with exit 2 and points at
+      `secrets set`.
       Test: `tests/cli/test_init.py::test_init_writes_0600_and_never_echoes`,
-      `tests/cli/test_config.py::test_show_masks_secrets`, `::test_set_refuses_secret_on_argv`.
+      `::test_init_prompts_only_non_advanced`, `tests/cli/test_config.py::test_show_masks_secrets`,
+      `::test_show_source_names_env_over_file`, `::test_set_refuses_secret_on_argv`,
+      `tests/cli/test_settings_consumers.py::test_new_setting_reaches_init_doctor_config`
+      (declares a setting in a fixture registry and asserts all four consumers see it).
 
 ## Wave B — doctor
 
@@ -59,7 +64,9 @@ commit per task; 1–3 tasks per PR; each task under two hours and named by the 
       only. `doctor` registers `secret:<key>` from the same function.
       Test: `tests/cli/test_secrets.py::test_check_names_every_missing_secret_with_its_fix`,
       `::test_set_refuses_value_on_argv`, `::test_set_reads_stdin_without_echo`,
-      `::test_list_shows_names_only`.
+      `::test_list_shows_names_only`,
+      `::test_non_file_backend_flags_a_secret_in_the_local_file` (uses the fake non-file
+      backend from C1's conformance suite, so 0003 completes without 0004).
 - [ ] **C3. Redaction** — formatter-level redaction of secret-named keys and credentials in
       URLs; sentinel value never appears in `doctor`, `config show`, `secrets *`, logs, in any
       format.

@@ -53,7 +53,8 @@ not at call sites.
 - **THEN** the sentinel SHALL appear nowhere on stdout or stderr
 
 #### Scenario: Config-file secret in cloud mode is a failure
-- **WHEN** a non-`file` backend is selected (0004) and a `secret=True` key is found in the
+- **WHEN** a non-`file` backend is selected (a fake one in this change's tests; `gcp`/`aws`
+  in 0004) and a `secret=True` key is found in the
   local config file
 - **THEN** `doctor` SHALL fail `secret:<key>` with the fix "remove it from the file and
   re-enter it with `<cli> secrets set <key>`"

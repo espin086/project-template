@@ -31,6 +31,9 @@ belonging to any project or account.
 - **THEN** every vendor invocation SHALL pass the tool's values explicitly and the ambient
   variables SHALL NOT be read (0003's undeclared-env test covers the read; a recorded
   invocation covers the argv)
+- **AND** `GOOGLE_APPLICATION_CREDENTIALS` and `AWS_ACCESS_KEY_ID` SHALL be declared as
+  `standard=True` settings that are read only to refuse a long-lived key (cloud-deploy
+  "Operator identity only"), never to authenticate
 
 ### Requirement: Two providers, one port
 
