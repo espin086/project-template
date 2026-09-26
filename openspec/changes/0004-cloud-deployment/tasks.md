@@ -9,9 +9,12 @@ environment in Wave D is created by a human from their terminal and recorded in 
 
 - [ ] **A1. Cloud settings** — declare `cloud_target`, `gcp_project`, `aws_account_id`,
       `cloud_region`, `cloud_env`, `secrets_backend`, `iac_state_bucket`; all advanced, none
-      with a default; missing → exit 3 with the `config set` fix before any vendor call.
+      with a default; missing → exit 3 with the `config set` fix before any vendor call. Also
+      declare `GOOGLE_APPLICATION_CREDENTIALS` and `AWS_ACCESS_KEY_ID` as `standard=True`
+      settings read only to refuse a long-lived key identity.
       Test: `tests/cli/test_cloud_settings.py::test_cloud_commands_exit_3_naming_the_missing_setting`,
-      `::test_no_cloud_setting_has_a_default`.
+      `::test_no_cloud_setting_has_a_default`,
+      `tests/cli/test_deploy_cloud.py::test_refuses_long_lived_key_identity`.
 - [ ] **A2. Architecture: nothing is pinned to an owner's project** — a scan of `src/`,
       `deploy/`, `templates/`, `tests/`, `docs/`, `.github/` for GCP project-id shapes,
       12-digit AWS account ids, `*.iam.gserviceaccount.com`, `arn:aws:iam::` with an account,
@@ -49,7 +52,10 @@ environment in Wave D is created by a human from their terminal and recorded in 
       `cloud:service`, `cloud:budget`; all network, five-second bound, each with a fix.
       Test: `tests/cli/test_doctor_cloud.py::test_names_every_missing_secret_and_its_fix`,
       `::test_reports_identity_project_state_and_binary_versions`,
-      `::test_offline_skips_every_cloud_check`, `::test_prints_no_value`.
+      `::test_offline_skips_every_cloud_check`, `::test_prints_no_value`,
+      `::test_iam_names_extra_or_missing_binding`,
+      `::test_service_200_without_token_fails_with_ingress_fix`,
+      `::test_hanging_vendor_call_warns_after_bound`.
 - [ ] **C2. Terraform modules** — `deploy/terraform/gcp/` and `deploy/terraform/aws/` with the
       same variables (`app`, `env`, `region`, `image_digest`, `secret_names`) and outputs
       (`service_url`, `job_names`, `secret_names`, `state_bucket`); pinned versions and lock
@@ -57,7 +63,9 @@ environment in Wave D is created by a human from their terminal and recorded in 
       CI job `terraform fmt -check` + `validate` with no credentials.
       Test: `tests/architecture/test_terraform.py::test_both_targets_declare_the_same_variables_and_outputs`,
       `::test_data_resources_carry_prevent_destroy`, `::test_no_sensitive_variable_has_a_default`,
-      `::test_ci_never_applies`.
+      `::test_ci_never_applies`,
+      `::test_ingress_is_authenticated_images_by_digest_and_public_ingress_has_no_default`,
+      `::test_budget_alerts_scale_bounds_and_labels`.
 - [ ] **C3. `deploy cloud plan|apply`** — saved plan per env, drift check, preflight with
       `doctor --cloud`, refuse local state, refuse a stale plan, confirm or `--yes`, argv
       lists only, scrubbed subprocess env, outputs printed for the CLI to read.

@@ -4,6 +4,7 @@ paths: ["src/**", "tests/**"]
 # Settings declared once; doctor checks everything
 
 Contract in `openspec/changes/0003-settings-and-doctor/` (specs `settings-registry`, `doctor`, `secrets`).
+Planned: the files and tests named below land with change 0003; until then this rule guides, not enforces.
 
 - Every configurable value is one `Setting` in `settings.py`; `init`, `doctor`, `config` and
   `secrets` derive from it. Never read `os.environ` elsewhere; the architecture test fails.

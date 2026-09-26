@@ -4,6 +4,7 @@ paths: ["src/**", "deploy/**", "templates/**", ".github/**", "Dockerfile", "comp
 # Cloud deployment: the CLI may deploy infrastructure, only securely
 
 Contract in `openspec/changes/0004-cloud-deployment/` (specs `cloud-target`, `cloud-deploy`).
+Planned: the tests and adapters named below land with change 0004; until then this rule guides, not enforces.
 
 - **Never pinned.** Provider (`gcp` | `aws`), project or account, region and environment are
   settings with no default. No project id, account id, service-account address, bucket or

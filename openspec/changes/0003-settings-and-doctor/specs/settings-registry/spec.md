@@ -51,7 +51,7 @@ and every command SHALL report the source it resolved from on request.
 - **AND** `<cli> doctor` SHALL fail `config-file` with the exact `chmod` fix when the mode is
   wider (skipped on Windows)
 
-#### Scenario: Coercion errors are usage errors
+#### Scenario: Coercion errors are configuration errors
 - **WHEN** an environment variable carries a value that does not parse as the declared type
   or is outside `choices`
 - **THEN** the command SHALL exit 3 naming the setting, the received value and the
