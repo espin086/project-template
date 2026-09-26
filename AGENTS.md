@@ -34,6 +34,11 @@ openspec new change <slug>   # start a change (or /propose)
 - `CHANGELOG.md` `[Unreleased]` gets a line for every user-visible change.
 - Release = bump `src/project_template/__about__.py` + CHANGELOG section + merge. Nothing manual.
 - Secrets never enter the repo or a prompt. Agent-specific settings are not universal controls.
+- Planned with change 0003: every setting is declared once in `settings.py`; `doctor` checks it
+  and every failing line carries its fix (`.claude/rules/settings-and-doctor.md`).
+- Planned with change 0004: the CLI may deploy cloud infrastructure (GCP or AWS), only securely
+  and never pinned to a project: operator identity, Terraform with remote locked state,
+  plan-then-apply, secrets by reference, CI never applies (`.claude/rules/cloud-deploy.md`).
 - Follow `CONTRIBUTING.md`: issue → planning PR → maintainer merges plan → implementation PR.
   An unmerged plan is not permission to code. Work one task per coherent commit.
 - After every Python edit: `black --line-length=100 <file>` then
@@ -42,6 +47,7 @@ openspec new change <slug>   # start a change (or /propose)
 ## Code Review Rules
 
 Check the linked issue, merged planning PR, accepted scope, task-to-commit mapping, and
-`CONTRIBUTING.md` PR size target. Flag missing tests, secret exposure, adapter leaks and
+`CONTRIBUTING.md` PR size target. Flag missing tests, secret exposure, adapter leaks, an undeclared setting or
+env read, a project/account/bucket literal, a cloud mutation outside the CLI, and
 unjustified scope changes. Do not fetch private lake content automatically or claim lake
 conformance when it is unavailable. Agents open PRs and address findings; the maintainer merges.

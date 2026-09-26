@@ -53,3 +53,29 @@ No credential values are synchronized in templates, lake files, images or mirror
 Full cost assumptions and setup matrix live in the private context review. Costs target low
 traffic first; account allowances, idle database costs, cross-provider egress and backup needs
 must be recalculated before quoting a hosted price.
+
+## Cloud targets: Google Cloud default, AWS supported, never pinned (planned, change 0004)
+
+The CLI resolves its target from its own settings and refuses to run without them. There is
+no default project, account, region or environment anywhere in the template, and a test
+fails on any such literal. The planned mapping, one port and one conformance suite per row:
+
+| Concern | Google Cloud (`gcp`) | AWS (`aws`) | Local twin |
+|---|---|---|---|
+| HTTP service | Cloud Run service, IAM-authenticated ingress, min instances 0 | App Runner (private) or ECS Fargate behind an authenticated ALB | `serve --host 127.0.0.1` |
+| Finite CLI batch | Cloud Run Job + Cloud Scheduler | ECS Fargate task + EventBridge Scheduler | `<cli> <command>` |
+| Secrets | Secret Manager, values via `secrets set` on stdin | Secrets Manager, same command | `0600` config file |
+| Images | Artifact Registry, digest-pinned | ECR, digest-pinned | local build |
+| Objects | GCS | S3 | files |
+| IaC state | GCS bucket, versioned, locked | S3 bucket, versioned, lockfile | refused |
+| CI deploy identity | Workload Identity Federation | IAM OIDC role scoped to repo, branch, environment | n/a |
+| Cost | Billing budget 50/80/100 %, bounded max instances | AWS Budgets 50/80/100 %, bounded task count | n/a |
+
+The security contract (operator identity only, Terraform with remote locked state,
+plan-then-apply, secrets by reference, least privilege, private ingress, `prevent_destroy` on
+data, CI never applies) is normative in
+[change 0004](../openspec/changes/0004-cloud-deployment/proposal.md) and summarized in
+`.claude/rules/cloud-deploy.md`. `doctor --cloud` and `secrets check` list every required
+secret by name, locally and in the vendor store, with the command that fixes it
+([change 0003](../openspec/changes/0003-settings-and-doctor/proposal.md)). Nothing in this
+section is implemented yet; the tables describe the accepted direction.
