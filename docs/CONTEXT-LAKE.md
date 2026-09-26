@@ -9,6 +9,10 @@ requested [CLI/FastAPI review package](https://github.com/AI-Solutions-Lab-LLC/c
 It includes the template blueprint, source audit, database adapter ADRs, and
 the path from an open-source CLI to Docker and enterprise hosting.
 The review is proposed, not a claim that those features are implemented here.
+The pin now also carries the lake's change 0010: the first six canonical ADRs under
+`context/30-adr/` (ADR-L-013, ADR-C-001, ADR-C-011, ADR-C-012, ADR-C-022, ADR-C-023),
+which template changes 0003 and 0004 cite. Note that the lake repository's default branch
+is not named `main`; check `git -C context-lake remote show origin` before assuming it.
 
 ## Authorized maintainer setup
 

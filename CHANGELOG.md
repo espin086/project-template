@@ -8,8 +8,8 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 ## [Unreleased]
 
 - Plan settings registry, `doctor`, secrets checks (change 0003) and project-agnostic, secure
-  GCP/AWS deployment (change 0004); add the cloud-deploy and settings-and-doctor rules; stage
-  lake-ready ADR drafts for the sobres vector-store, auth, secrets, IaC and cloud-target decisions.
+  GCP/AWS deployment (change 0004); add the cloud-deploy and settings-and-doctor rules;
+  pin `context-lake` to change 0010, which records the sobres and template decisions as ADRs.
 - Share Claude/Codex instructions and linked skills; standardize issue-first planning, small PRs and hosting inquiry/home-page templates.
 
 ### Added

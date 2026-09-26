@@ -26,7 +26,9 @@ Then follow `docs/RELEASING.md` one-time setup (PyPI trusted publisher, `ANTHROP
 [`AI-Solutions-Lab-LLC/context-lake`](https://github.com/AI-Solutions-Lab-LLC/context-lake)
 repository at a fixed commit. Once initialized, start with the
 [CLI/FastAPI template review](https://github.com/AI-Solutions-Lab-LLC/context-lake/blob/de42bd55f7b2268443fa4e46c13e74f99bdab144/docs/proposals/python-cli-template/README.md)
-for database adapters, local storage, Docker, and enterprise hosting ADRs.
+for database adapters, local storage, Docker, and enterprise hosting ADRs, then
+`context-lake/context/30-adr/README.md` for the first canonical ADRs (settings and doctor,
+cloud target, infrastructure as code, secrets, vector store, authentication).
 These documents remain proposals until individually accepted.
 
 The package and normal CI do not require lake access. See
