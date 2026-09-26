@@ -13,3 +13,8 @@
 - Dependencies: new ones justified in the proposal, pinned with a lower bound, maintained.
 - Security: input reaching shell, filesystem, SQL, or eval; secrets in code or logs.
 - Docs: public functions have docstrings that cite the rule or formula; README still true.
+- Settings: every `os.environ` read is in the resolution chain and names a declared setting;
+  every new setting, provider or cloud resource registers a doctor check with a fix.
+- Cloud: no project id, account id, service-account address, bucket or registry host literal;
+  no `terraform apply`/`destroy` or vendor deploy call outside the CLI's `deploy cloud`
+  adapters or in CI; secrets referenced by name only; images by digest; ingress private.

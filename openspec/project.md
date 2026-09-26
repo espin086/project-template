@@ -15,6 +15,9 @@ on GitHub, then `python scripts/rename.py <name>` and `git submodule update --in
 | Package | `src/project_template/` (`core/` pure, `cli/` adapter) |
 | Gates | `.github/workflows/{ci,pr-gates,claude-review,codeql}.yml` |
 | Release | `.github/workflows/release.yml`, `docs/RELEASING.md` |
+| Settings, doctor, secrets (planned) | `src/<pkg>/{settings,config,doctor}.py`, `secrets/` — change 0003 |
+| Cloud deployment, GCP or AWS (planned) | `src/<pkg>/cloud/`, `deploy/terraform/<target>/` — change 0004; rule `.claude/rules/cloud-deploy.md` |
+| Lake-ready decision drafts | `docs/context-lake-drafts/` (staged for a lake PR; not lake pages yet) |
 
 ## The one architectural rule
 
