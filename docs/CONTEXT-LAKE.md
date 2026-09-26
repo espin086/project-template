@@ -9,10 +9,7 @@ requested [CLI/FastAPI review package](https://github.com/AI-Solutions-Lab-LLC/c
 It includes the template blueprint, source audit, database adapter ADRs, and
 the path from an open-source CLI to Docker and enterprise hosting.
 The review is proposed, not a claim that those features are implemented here.
-The pin now also carries the lake's change 0010: the first six canonical ADRs under
-`context/30-adr/` (ADR-L-013, ADR-C-001, ADR-C-011, ADR-C-012, ADR-C-022, ADR-C-023),
-which template changes 0003 and 0004 cite. Note that the lake repository's default branch
-is not named `main`; check `git -C context-lake remote show origin` before assuming it.
+Current pin: `6ed3c8dda76f89c16bd081bbf9f100768daf6989` (lake change 0010).
 
 ## Authorized maintainer setup
 
@@ -58,11 +55,15 @@ the lake remote and check out the intended full commit, then stage only the
 gitlink and describe the affected decisions in the PR. Do not use automatic
 `git submodule update --remote` in setup or CI.
 
+Pin history: `de42bd5` carried the review package; `6ed3c8d` adds lake change 0010, six
+`proposed` ADRs under `context/30-adr/` (ADR-L-013, ADR-C-001, ADR-C-011, ADR-C-012,
+ADR-C-022, ADR-C-023). Template changes 0003 and 0004 cite the first four. The lake
+repository's default branch is not named `main`; check `git -C context-lake remote show
+origin` before assuming it.
+
 To restore a prior version, revert the template pin change and run
 `git submodule update --init -- context-lake`. Preserve referenced lake commits
 and avoid rewriting their history.
 
-The initial review lives on `docs/python-cli-template-context` in the lake
-until its PR merges. Keep that commit reachable. This integration is stacked
-on the template's foundation PR; both changes must land before the complete
-template can be generated from `main`.
+The review package and change 0010 are both merged on the lake's default branch; keep
+their merge commits reachable when updating the pin.
