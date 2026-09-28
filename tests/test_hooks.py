@@ -111,3 +111,45 @@ def test_stop_checklist_reminds(repo: Path) -> None:
     p = run_hook("stop-checklist.sh", repo, {})
     assert "CHANGELOG" in p.stdout
     assert "openspec" in p.stdout
+
+
+def _pr_denied(repo: Path, payload: dict[str, object]) -> bool:
+    p = run_hook("pr-issue-link.sh", repo, payload)
+    assert p.returncode == 0, p.stderr
+    if not p.stdout.strip():
+        return False
+    return json.loads(p.stdout)["hookSpecificOutput"]["permissionDecision"] == "deny"
+
+
+@pytest.mark.parametrize(
+    ("command", "denied"),
+    [
+        ('gh pr create --title x --body "Closes #12"', False),
+        ('gh pr create --title x --body "tidy"', True),
+        ('gh pr create --title x --body "Refs #12"', True),
+        ('cd r && gh pr create --body "tidy"', True),
+        ("gh pr create --body \"$(cat <<'EOF'\nWhy\n\nFixes org/repo#4\nEOF\n)\"", False),
+        ('gh issue create --title x --body "hooks deny `gh pr create` without a link"', False),
+        ("gh pr list", False),
+    ],
+)
+def test_pr_issue_link_hook(repo: Path, command: str, denied: bool) -> None:
+    assert _pr_denied(repo, bash(command)) is denied
+
+
+def test_pr_issue_link_hook_reads_body_files_and_mcp(repo: Path) -> None:
+    (repo / "ok.md").write_text("Closes #7\n")
+    (repo / "bad.md").write_text("Summary\n")
+    assert not _pr_denied(repo, bash("gh pr create -t x -F ok.md"))
+    assert _pr_denied(repo, bash("gh pr create -t x --body-file=bad.md"))
+    mcp = "mcp__github__create_pull_request"
+    assert _pr_denied(repo, {"tool_name": mcp, "tool_input": {"body": "tidy"}})
+    assert not _pr_denied(repo, {"tool_name": mcp, "tool_input": {"body": "Closes #1"}})
+
+
+def test_pr_issue_link_hook_runs_in_claude_and_codex() -> None:
+    claude = json.loads((REPO_ROOT / ".claude" / "settings.json").read_text())
+    codex = json.loads((REPO_ROOT / ".codex" / "hooks.json").read_text())
+    for config in (claude, codex):
+        commands = [h["command"] for e in config["hooks"]["PreToolUse"] for h in e["hooks"]]
+        assert any("pr-issue-link.sh" in c for c in commands)

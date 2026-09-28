@@ -1,6 +1,7 @@
 """PR policy gates. Exit 1 with ``::error::`` lines on any failure.
 
-Env: BASE_SHA, HEAD_SHA, PR_TITLE, PR_LABELS (comma-separated).
+Env: BASE_SHA, HEAD_SHA, PR_TITLE, PR_LABELS (comma-separated), PR_BODY, PR_AUTHOR,
+LINKED_ISSUES (GitHub's closingIssuesReferences count; empty when unavailable).
 
 Gates
 -----
@@ -12,6 +13,11 @@ Gates
 3. version: if src/<pkg>/__about__.py changed, CHANGELOG.md must contain a
    ``## [<new version>]`` heading.
 4. title: Conventional Commits, ``type(scope)?: summary``.
+5. issue: the PR closes a GitHub issue. GitHub's closingIssuesReferences count wins when
+   present (it includes issues linked from the PR sidebar and only counts issues that
+   exist); otherwise the body needs a closing keyword such as ``Closes #12``. ``Refs #12``
+   does not link. Bot authors (``*[bot]``) are exempt. No label bypasses it; see
+   .claude/rules/pr-issue-link.md.
 """
 
 from __future__ import annotations
@@ -30,6 +36,11 @@ TITLE_RE = re.compile(
     r"^(feat|fix|docs|chore|refactor|test|ci|build|perf|spec|release)(\([\w./-]+\))?!?: .+"
 )
 VERSION_RE = re.compile(r'^__version__\s*=\s*"([^"]+)"', re.M)
+CLOSING_RE = re.compile(
+    r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+"
+    r"(?:[\w.-]+/[\w.-]+#\d+|#\d+|https://github\.com/[\w.-]+/[\w.-]+/issues/\d+)",
+    re.IGNORECASE,
+)
 
 
 def changed_files(base: str, head: str) -> list[str]:
@@ -54,6 +65,24 @@ def version_at(ref: str) -> str | None:
         return None
     match = VERSION_RE.search(result.stdout)
     return match.group(1) if match else None
+
+
+def issue_link_error(body: str, author: str, linked: str) -> str | None:
+    """Gate 5: the failure message, or None when the PR closes an issue or is exempt."""
+    if author.endswith("[bot]"):
+        return None
+    if linked.strip():
+        if int(linked) > 0:
+            return None
+    elif CLOSING_RE.search(body):
+        return None
+    return (
+        "issue gate: this PR closes no GitHub issue. Every PR, fixes and releases included, "
+        "closes the issue it resolves. Find one with `gh issue list --search <keywords>` or "
+        "create it with `gh issue create`, then add `Closes #<n>` to the PR body (or link it "
+        "from the PR sidebar). A planning PR closes its plan sub-issue. `Refs #<n>` does not "
+        "link. See .claude/rules/pr-issue-link.md."
+    )
 
 
 def main() -> int:
@@ -101,6 +130,14 @@ def main() -> int:
             f"title gate: '{title}' is not Conventional Commits. Use `type(scope): summary` with "
             "type in feat|fix|docs|chore|refactor|test|ci|build|perf|spec|release."
         )
+
+    issue_error = issue_link_error(
+        os.environ.get("PR_BODY", ""),
+        os.environ.get("PR_AUTHOR", ""),
+        os.environ.get("LINKED_ISSUES", ""),
+    )
+    if issue_error:
+        errors.append(issue_error)
 
     for err in errors:
         print(f"::error::{err}")

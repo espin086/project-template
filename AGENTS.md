@@ -39,6 +39,10 @@ openspec new change <slug>   # start a change (or /propose)
 - Planned with change 0004: the CLI may deploy cloud infrastructure (GCP or AWS), only securely
   and never pinned to a project: operator identity, Terraform with remote locked state,
   plan-then-apply, secrets by reference, CI never applies (`.claude/rules/cloud-deploy.md`).
+- Every PR closes a GitHub issue: `Closes #<n>` in the body, fixes and releases included.
+  No issue yet? Create it first (`gh issue create`). A planning PR closes its `Plan:`
+  sub-issue. `.claude/hooks/pr-issue-link.sh` (Claude and `.codex/hooks.json`) and PR gate 5
+  enforce it. Why: `.claude/rules/pr-issue-link.md`.
 - Follow `CONTRIBUTING.md`: issue → planning PR → maintainer merges plan → implementation PR.
   An unmerged plan is not permission to code. Work one task per coherent commit.
 - After every Python edit: `black --line-length=100 <file>` then

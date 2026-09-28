@@ -7,6 +7,10 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+### Changed
+
+- Every pull request closes a GitHub issue. PR gate 5 checks GitHub's `closingIssuesReferences`, and a `pr-issue-link` hook stops Claude Code and Codex from opening an unlinked PR. Planning PRs close a `Plan:` sub-issue (#15).
+
 - Plan settings registry, `doctor`, secrets checks (change 0003) and project-agnostic, secure
   GCP/AWS deployment (change 0004); add the cloud-deploy and settings-and-doctor rules;
   pin `context-lake` to change 0010, which records the sobres and template decisions as ADRs.
