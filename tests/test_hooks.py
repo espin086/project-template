@@ -153,3 +153,10 @@ def test_pr_issue_link_hook_runs_in_claude_and_codex() -> None:
     for config in (claude, codex):
         commands = [h["command"] for e in config["hooks"]["PreToolUse"] for h in e["hooks"]]
         assert any("pr-issue-link.sh" in c for c in commands)
+
+
+def test_pr_issue_link_hook_leaves_an_unreadable_body_file_to_ci(repo: Path) -> None:
+    p = run_hook("pr-issue-link.sh", repo, bash("gh pr create --body-file $UNSET_DIR/body.md"))
+    decision = json.loads(p.stdout)["hookSpecificOutput"]
+    assert "permissionDecision" not in decision
+    assert "could not read the PR body file" in decision["additionalContext"]
