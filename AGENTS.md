@@ -28,6 +28,7 @@ openspec new change <slug>   # start a change (or /propose)
 ## Hard rules (details in the linked rules and CONTRIBUTING.md)
 
 - Never commit on `main`. Branch, PR, green `All checks passed`, squash-merge.
+- One local session, one PR per spec. No PR size limit: work a spec or large body of work locally on one branch, verify locally, open one PR at the end with one `Closes #N` per issue. Sub-issues and OpenSpec tasks track the pieces. No mid-work CI waits. Stacks are opt-in. Rule: `.claude/rules/one-pr-per-spec.md`.
 - `core/` never imports I/O, logging, env, or `cli/`. `tests/architecture/` fails otherwise.
 - Every scenario in a spec delta has a test that names it. Math and logic tested against known
   answers, never live data (`@pytest.mark.network` for the rest).
