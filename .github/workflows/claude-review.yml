@@ -17,14 +17,20 @@ on:
   pull_request_review_comment:
     types: [created]
 
+# One group per event type. The review jobs post comments, and each comment starts a new
+# run of this workflow; sharing one group let that run cancel the review that posted it
+# (#21). Only a new push supersedes a review; comment runs never cancel one another.
 concurrency:
-  group: claude-review-${{ github.event.pull_request.number || github.event.issue.number }}
-  cancel-in-progress: true
+  group: claude-review-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   review:
     name: Bug hunt (inline comments)
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
+    # Bot PRs (Dependabot) get no Actions secrets, so the review cannot run on them.
+    if: >-
+      github.event_name == 'pull_request' && github.event.pull_request.draft == false
+      && !endsWith(github.event.pull_request.user.login, '[bot]')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -36,12 +42,19 @@ jobs:
         with:
           fetch-depth: 0
           submodules: false
-      - name: Require ANTHROPIC_API_KEY
+      - name: Check ANTHROPIC_API_KEY
+        id: key
         env:
           API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          test -n "$API_KEY" || { echo "::error::ANTHROPIC_API_KEY secret is not set; see docs/RELEASING.md step 5"; exit 1; }
-      - uses: anthropics/claude-code-action@v1
+          if [ -n "$API_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::ANTHROPIC_API_KEY is not available to this run (unset, or a fork/bot PR); skipping Claude. See docs/RELEASING.md step 5"
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.key.outputs.present == 'true'
+        uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           plugin_marketplaces: "https://github.com/anthropics/claude-code.git"
@@ -51,7 +64,10 @@ jobs:
 
   conformance:
     name: Spec and context-lake conformance
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
+    # Bot PRs (Dependabot) get no Actions secrets, so the review cannot run on them.
+    if: >-
+      github.event_name == 'pull_request' && github.event.pull_request.draft == false
+      && !endsWith(github.event.pull_request.user.login, '[bot]')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -63,12 +79,19 @@ jobs:
         with:
           fetch-depth: 0
           submodules: false
-      - name: Require ANTHROPIC_API_KEY
+      - name: Check ANTHROPIC_API_KEY
+        id: key
         env:
           API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          test -n "$API_KEY" || { echo "::error::ANTHROPIC_API_KEY secret is not set; see docs/RELEASING.md step 5"; exit 1; }
-      - uses: anthropics/claude-code-action@v1
+          if [ -n "$API_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::ANTHROPIC_API_KEY is not available to this run (unset, or a fork/bot PR); skipping Claude. See docs/RELEASING.md step 5"
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.key.outputs.present == 'true'
+        uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           prompt: |
@@ -97,12 +120,19 @@ jobs:
         with:
           fetch-depth: 0
           submodules: false
-      - name: Require ANTHROPIC_API_KEY
+      - name: Check ANTHROPIC_API_KEY
+        id: key
         env:
           API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          test -n "$API_KEY" || { echo "::error::ANTHROPIC_API_KEY secret is not set; see docs/RELEASING.md step 5"; exit 1; }
-      - uses: anthropics/claude-code-action@v1
+          if [ -n "$API_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::ANTHROPIC_API_KEY is not available to this run (unset, or a fork/bot PR); skipping Claude. See docs/RELEASING.md step 5"
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.key.outputs.present == 'true'
+        uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           prompt: "Handle the requested task using local docs and specs. Do not fetch private context or initialize submodules; see docs/CONTEXT-LAKE.md. Report lake conformance as unavailable when its files are absent."

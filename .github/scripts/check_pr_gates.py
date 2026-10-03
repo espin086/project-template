@@ -18,6 +18,9 @@ Gates
    exist); otherwise the body needs a closing keyword such as ``Closes #12``. ``Refs #12``
    does not link. Bot authors (``*[bot]``) are exempt. No label bypasses it; see
    .claude/rules/pr-issue-link.md.
+
+Bot authors (``*[bot]``, e.g. Dependabot) skip gates 1, 2, 4 and 5: a dependency bump has no
+spec to write, and the bot cannot add labels or rename itself. Gate 3 still applies.
 """
 
 from __future__ import annotations
@@ -93,6 +96,8 @@ def main() -> int:
         label.strip() for label in os.environ.get("PR_LABELS", "").split(",") if label.strip()
     }
 
+    is_bot = os.environ.get("PR_AUTHOR", "").endswith("[bot]")
+
     files = changed_files(base, head)
     errors: list[str] = []
 
@@ -101,14 +106,14 @@ def main() -> int:
     touches_src = any(f.startswith("src/") for f in files)
     touches_changelog = "CHANGELOG.md" in files
 
-    if touches_major and not touches_spec and "skip-openspec" not in labels:
+    if not is_bot and touches_major and not touches_spec and "skip-openspec" not in labels:
         errors.append(
             "openspec gate: this PR changes src/, .github/, .claude/, Dockerfile or pyproject.toml "
             "but adds no openspec/changes/<name>/ folder. Run `openspec new change <slug>` "
             "(or /opsx:propose) and commit it, or add the `skip-openspec` label with a reason."
         )
 
-    if touches_src and not touches_changelog and "skip-changelog" not in labels:
+    if not is_bot and touches_src and not touches_changelog and "skip-changelog" not in labels:
         errors.append(
             "changelog gate: src/ changed but CHANGELOG.md did not. Add a line under "
             "## [Unreleased] or add the `skip-changelog` label with a reason."
@@ -125,7 +130,7 @@ def main() -> int:
         if not re.match(r"^\d+\.\d+\.\d+(?:(?:a|b|rc)\d+)?(?:\.dev\d+)?$", new_version):
             errors.append(f"version gate: {new_version} is not SemVer (see check_release.py).")
 
-    if not TITLE_RE.match(title):
+    if not is_bot and not TITLE_RE.match(title):
         errors.append(
             f"title gate: '{title}' is not Conventional Commits. Use `type(scope): summary` with "
             "type in feat|fix|docs|chore|refactor|test|ci|build|perf|spec|release."

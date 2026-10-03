@@ -15,6 +15,11 @@ PyPI publishes that version (see `docs/RELEASING.md`).
   GCP/AWS deployment (change 0004); add the cloud-deploy and settings-and-doctor rules;
   pin `context-lake` to change 0010, which records the sobres and template decisions as ADRs.
 - Share Claude/Codex instructions and linked skills; standardize issue-first planning, small PRs and hosting inquiry/home-page templates.
+- CI: bot-authored PRs (Dependabot) skip the Claude review jobs and the OpenSpec, CHANGELOG
+  and title gates; a missing `ANTHROPIC_API_KEY` warns and skips instead of failing;
+  Dependabot pip titles use `build(deps)`; Claude review runs no longer cancel each other
+  through their own comments; Docker builds rebuild the runtime stage so `apt-get upgrade`
+  picks up current Debian security patches.
 
 ### Added
 
