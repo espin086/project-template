@@ -198,3 +198,14 @@ def test_human_named_like_a_bot_prefix_is_not_exempt(repo: Path) -> None:
     code, out = run(repo, base, head, title="deps: bump x", author="botanist")
     assert code == 1
     assert "openspec gate" in out and "title gate" in out
+
+
+@pytest.mark.parametrize("linked", ["null", "n/a"])
+def test_issue_gate_falls_back_to_the_body_when_the_count_is_not_a_number(
+    repo: Path, linked: str
+) -> None:
+    base, head = _docs_change(repo)
+    ok = run(repo, base, head, title="docs: x", body="Closes #12", linked=linked)
+    assert ok[0] == 0, ok[1]
+    bad = run(repo, base, head, title="docs: x", body="tidy", linked=linked)
+    assert bad[0] == 1 and "issue gate" in bad[1] and "Traceback" not in bad[1]

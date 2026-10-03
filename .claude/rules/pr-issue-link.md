@@ -71,5 +71,7 @@ The cost is a minute per PR. The cost of skipping it is a history nobody can rec
   once.
 - Gate 5 of `.github/scripts/check_pr_gates.py` (the `PR gates` workflow) fails any PR whose
   GitHub `closingIssuesReferences` is empty. No label bypasses it. That catches PRs opened
-  from the browser or by hand, and counts issues linked from the PR sidebar too. Make that
-  check required in branch protection.
+  from the browser or by hand, and counts issues linked from the PR sidebar too. Linking
+  from the sidebar sends no `pull_request` event, so re-run the `PR gates` job afterwards
+  (`gh run rerun <id> --failed`) or edit the PR body. Make that check required in branch
+  protection.

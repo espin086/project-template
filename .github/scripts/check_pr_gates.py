@@ -74,7 +74,9 @@ def issue_link_error(body: str, author: str, linked: str) -> str | None:
     """Gate 5: the failure message, or None when the PR closes an issue or is exempt."""
     if author.endswith("[bot]"):
         return None
-    if linked.strip():
+    # The count is "" when the API call failed and "null" if jq found no PR; both fall back
+    # to the body so the gate prints its fix message instead of a traceback.
+    if linked.strip().isdigit():
         if int(linked) > 0:
             return None
     elif CLOSING_RE.search(body):
@@ -83,8 +85,8 @@ def issue_link_error(body: str, author: str, linked: str) -> str | None:
         "issue gate: this PR closes no GitHub issue. Every PR, fixes and releases included, "
         "closes the issue it resolves. Find one with `gh issue list --search <keywords>` or "
         "create it with `gh issue create`, then add `Closes #<n>` to the PR body (or link it "
-        "from the PR sidebar). A planning PR closes its plan sub-issue. `Refs #<n>` does not "
-        "link. See .claude/rules/pr-issue-link.md."
+        "from the PR sidebar and re-run this job). A planning PR closes its plan sub-issue. "
+        "`Refs #<n>` does not link. See .claude/rules/pr-issue-link.md."
     )
 
 
