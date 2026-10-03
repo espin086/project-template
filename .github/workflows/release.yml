@@ -163,6 +163,9 @@ jobs:
           sbom: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          # Rebuild the runtime stage every time so its `apt-get upgrade` picks up new
+          # Debian security patches; a cached layer froze openssl at a CVE'd version.
+          no-cache-filters: runtime
 
   github-release:
     name: Tag and create GitHub release
