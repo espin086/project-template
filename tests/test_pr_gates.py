@@ -39,7 +39,12 @@ def repo(tmp_path: Path) -> Path:
 
 
 def run(
-    repo: Path, base: str, head: str, title: str = "feat: x", labels: str = ""
+    repo: Path,
+    base: str,
+    head: str,
+    title: str = "feat: x",
+    labels: str = "",
+    author: str = "someone",
 ) -> tuple[int, str]:
     env = {
         **os.environ,
@@ -47,6 +52,7 @@ def run(
         "HEAD_SHA": head,
         "PR_TITLE": title,
         "PR_LABELS": labels,
+        "PR_AUTHOR": author,
     }
     p = subprocess.run(
         [sys.executable, str(repo / ".github/scripts/check_pr_gates.py")],
@@ -113,3 +119,30 @@ def test_bad_title_fails(repo: Path) -> None:
     code, out = run(repo, base, head, title="Update stuff")
     assert code == 1
     assert "title gate" in out
+
+
+def test_bot_skips_openspec_changelog_and_title_gates(repo: Path) -> None:
+    base = git(repo, "rev-parse", "HEAD")
+    (repo / "pyproject.toml").write_text("[project]\nname = 'x'\n")
+    (repo / "src" / "project_template" / "x.py").write_text("x = 1\n")
+    head = commit(repo)
+    code, out = run(repo, base, head, title="deps: bump x", author="dependabot[bot]")
+    assert code == 0, out
+
+
+def test_bot_still_needs_a_version_section(repo: Path) -> None:
+    base = git(repo, "rev-parse", "HEAD")
+    (repo / "src" / "project_template" / "__about__.py").write_text('__version__ = "0.2.0"\n')
+    head = commit(repo)
+    code, out = run(repo, base, head, title="build(deps): x", author="dependabot[bot]")
+    assert code == 1
+    assert "version gate" in out
+
+
+def test_human_named_like_a_bot_prefix_is_not_exempt(repo: Path) -> None:
+    base = git(repo, "rev-parse", "HEAD")
+    (repo / "src" / "project_template" / "x.py").write_text("x = 1\n")
+    head = commit(repo)
+    code, out = run(repo, base, head, title="deps: bump x", author="botanist")
+    assert code == 1
+    assert "openspec gate" in out and "title gate" in out
