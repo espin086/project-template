@@ -7,7 +7,7 @@ name: PR gates
 #   4. PR title follows Conventional Commits (feeds release notes and history).
 #   5. The PR closes a GitHub issue (GitHub's closingIssuesReferences). No label bypasses it.
 # Labels `skip-openspec` / `skip-changelog` bypass 1 and 2 with a reason in the PR.
-# Bot authors (Dependabot) skip 1, 2 and 4; see check_pr_gates.py.
+# Bot authors (Dependabot) skip 1, 2, 4 and 5; see check_pr_gates.py.
 
 on:
   pull_request:
