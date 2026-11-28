@@ -2,7 +2,7 @@
 
     python scripts/rename.py my-project
 
-Replaces `project-template` / `project_template` / `aisolutionslab/project-template`
+Replaces `project-template` / `project_template` / `espin086/project-template`
 across tracked files and moves `src/project_template/`. Idempotent; run once.
 """
 

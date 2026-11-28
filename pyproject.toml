@@ -5,11 +5,11 @@ build-backend = "hatchling.build"
 [project]
 name = "project-template"
 dynamic = ["version"]
-description = "AI Solutions Lab project template: Python CLI + library, Docker image, PyPI release, OpenSpec-gated changes, Claude and Codex harness."
+description = "Project template: Python CLI + library, Docker image, PyPI release, OpenSpec-gated changes, Claude and Codex harness."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
-authors = [{ name = "JJ Espinoza", email = "jj.espinoza.la@gmail.com" }]
+authors = [{ name = "JJ Espinoza" }]
 keywords = ["template", "cli"]
 classifiers = [
   "Development Status :: 3 - Alpha",
@@ -40,10 +40,10 @@ dev = [
 project-template = "project_template.cli.main:app"
 
 [project.urls]
-Homepage = "https://github.com/AI-Solutions-Lab-LLC/project-template"
-Issues = "https://github.com/AI-Solutions-Lab-LLC/project-template/issues"
-Changelog = "https://github.com/AI-Solutions-Lab-LLC/project-template/blob/main/CHANGELOG.md"
-Source = "https://github.com/AI-Solutions-Lab-LLC/project-template"
+Homepage = "https://github.com/espin086/project-template"
+Issues = "https://github.com/espin086/project-template/issues"
+Changelog = "https://github.com/espin086/project-template/blob/main/CHANGELOG.md"
+Source = "https://github.com/espin086/project-template"
 
 [tool.hatch.version]
 path = "src/project_template/__about__.py"

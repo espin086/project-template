@@ -1,6 +1,6 @@
 # Context lake first
 
-`context-lake/` (git submodule) is the design memory for every AISL project: decisions,
+`context-lake/` (git submodule) is the design memory for every project: decisions,
 rules, templates, prior art. Before deciding anything about architecture, naming, data,
 security, or process: read `context-lake/README.md`, follow only the links that match the
 task, and cite the page path in your reasoning and in the PR body. If the lake has no answer,

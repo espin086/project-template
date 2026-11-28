@@ -2,7 +2,7 @@
 
 ## What this is
 
-The AI Solutions Lab template for a Python CLI/library repo. Made from `Use this template`
+A template for a Python CLI/library repo. Made from `Use this template`
 on GitHub, then `python scripts/rename.py <name>` and `git submodule update --init`.
 
 ## Where things live

@@ -2,14 +2,14 @@
 
 [Project home page](site/index.html) · [Contribution workflow](CONTRIBUTING.md) · [Claude/Codex harness](docs/AGENT-HARNESS.md) · [Hosting profiles](docs/HOSTING-PROFILES.md)
 
-AI Solutions Lab template for a Python CLI + library repo. Spec-driven (OpenSpec), design
+Template for a Python CLI + library repo. Spec-driven (OpenSpec), design
 memory in the shared `context-lake` submodule, Claude Code harness, and a release pipeline
 that ships to PyPI, Docker Hub, GHCR and GitHub Releases from a version bump.
 
 ## Start a project
 
 ```
-gh repo create AI-Solutions-Lab-LLC/<name> --template AI-Solutions-Lab-LLC/project-template --private --clone
+gh repo create espin086/<name> --template espin086/project-template --private --clone
 cd <name>
 python scripts/rename.py <name>            # renames package, dist, image
 git submodule update --init -- context-lake # optional: requires private lake access
@@ -23,9 +23,9 @@ Then follow `docs/RELEASING.md` one-time setup (PyPI trusted publisher, `ANTHROP
 ## Shared context
 
 `context-lake/` is a real submodule pointing to the private
-[`AI-Solutions-Lab-LLC/context-lake`](https://github.com/AI-Solutions-Lab-LLC/context-lake)
+[`espin086/context-lake`](https://github.com/espin086/context-lake)
 repository at a fixed commit. Once initialized, start with the
-[CLI/FastAPI template review](https://github.com/AI-Solutions-Lab-LLC/context-lake/blob/de42bd55f7b2268443fa4e46c13e74f99bdab144/docs/proposals/python-cli-template/README.md)
+[CLI/FastAPI template review](https://github.com/espin086/context-lake/blob/de42bd55f7b2268443fa4e46c13e74f99bdab144/docs/proposals/python-cli-template/README.md)
 for database adapters, local storage, Docker, and enterprise hosting ADRs, then
 `context-lake/context/30-adr/README.md` for the first ADRs, all `proposed` (settings and
 doctor, cloud target, infrastructure as code, secrets, vector store, authentication).
@@ -52,7 +52,7 @@ The package and normal CI do not require lake access. See
 src/project_template/   core/ (pure logic)  cli/ (Typer adapter)  __about__.py (version)
 tests/                  core, cli, architecture, packaging, release-script and gate contracts
 openspec/               config.yaml, project.md, changes/, specs/
-context-lake/           submodule: decisions, rules, templates shared across AISL repos
+context-lake/           submodule: decisions, rules, templates shared across repos
 .claude/                settings.json, hooks/, agents/, skills/, rules/  (see docs/HARNESS.md)
 .github/                workflows/{ci,pr-gates,claude-review,release,codeql,labeler,template-sync}.yml
 Dockerfile compose.yaml Makefile .pre-commit-config.yaml

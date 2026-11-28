@@ -17,18 +17,18 @@ Nothing publishes twice: PyPI versions are immutable, so the `decide` job is the
 ## One-time setup for a new repo made from this template
 
 1. **PyPI Trusted Publishing.** On pypi.org add a pending publisher: project = your dist name,
-   owner `AI-Solutions-Lab-LLC`, repo = your repo, workflow `release.yml`, environment `pypi`.
+   owner `espin086`, repo = your repo, workflow `release.yml`, environment `pypi`.
    Repeat on test.pypi.org with environment `testpypi`.
 2. **GitHub environments.** Settings > Environments: create `pypi` and `testpypi`. Add yourself
    as a required reviewer on `pypi` if you want a manual approval step.
-3. **Docker Hub.** Org secrets `DOCKERHUB_USERNAME` / `DOCKERHUB_TOKEN` already exist at the org
-   level. Change `IMAGE_NAME` in `release.yml`. GHCR needs nothing; it uses the workflow's own
-   permission.
+3. **Docker Hub.** Add repository secrets `DOCKERHUB_USERNAME` / `DOCKERHUB_TOKEN` (a user
+   account has no organization-level secrets). Set `IMAGE_NAME` in `release.yml`. GHCR needs
+   nothing; it uses the workflow's own permission.
 4. **Arm it.** Repo variable `RELEASE_ENABLED=true`. Until then pushes to `main` log "not armed"
    and publish nothing. `workflow_dispatch` to `testpypi` ignores the arm switch.
-5. **Claude review.** Repo (or org) secret `ANTHROPIC_API_KEY`. The `claude` GitHub App is
-   already installed org-wide.
-6. **CodeQL (optional).** Private org repos need GitHub Advanced Security for code scanning.
+5. **Claude review.** Repository secret `ANTHROPIC_API_KEY`, and the `claude` GitHub App
+   installed on the repository.
+6. **CodeQL (optional).** Private repos need GitHub Advanced Security for code scanning.
    The CodeQL workflow skips itself unless the repo is public or the repo variable
    `CODEQL_ENABLED=true`. gitleaks, pip-audit, Trivy and ruff `S` rules run regardless.
 7. **Ruleset.** `scripts/apply-ruleset.sh` applies the same branch rules this template uses:

@@ -159,3 +159,31 @@ def test_pr_issue_link_hook_leaves_an_unreadable_body_file_to_ci(repo: Path) -> 
     decision = json.loads(p.stdout)["hookSpecificOutput"]
     assert "permissionDecision" not in decision
     assert "could not read the PR body file" in decision["additionalContext"]
+
+
+def test_no_organization_names_outside_change_history() -> None:
+    names = (
+        "AI-Solutions" + "-Lab-LLC",
+        "aisolutions" + "lab",
+        "AI" + "SL",
+        "AI Solutions" + " Lab",
+    )
+    pattern = "|".join(names)
+    out = subprocess.run(
+        [
+            "git",
+            "grep",
+            "-l",
+            "-i",
+            "-E",
+            pattern,
+            "--",
+            ".",
+            ":!openspec/changes",
+            ":!CHANGELOG.md",
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert out.returncode == 1, f"former organization still named in:\n{out.stdout}"

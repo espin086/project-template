@@ -17,7 +17,7 @@ build:
 	python -m build && twine check --strict dist/*
 
 docker:
-	docker build -t aisolutionslab/project-template:local . && docker run --rm aisolutionslab/project-template:local --version
+	docker build -t espin086/project-template:local . && docker run --rm espin086/project-template:local --version
 
 audit:
 	pip freeze --exclude-editable > requirements-audit.txt && pip-audit --strict -r requirements-audit.txt

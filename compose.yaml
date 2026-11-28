@@ -2,5 +2,5 @@
 services:
   app:
     build: .
-    image: aisolutionslab/project-template:local
+    image: espin086/project-template:local
     command: ["--help"]

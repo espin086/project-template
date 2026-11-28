@@ -1,11 +1,11 @@
 # Shared context setup
 
-This template connects to the private `AI-Solutions-Lab-LLC/context-lake`
+This template connects to the private `espin086/context-lake`
 repository through the `context-lake/` Git submodule. The parent tracks an
 exact commit; it does not follow a moving branch on install or build.
 
 The initial pin is `de42bd55f7b2268443fa4e46c13e74f99bdab144`, containing the
-requested [CLI/FastAPI review package](https://github.com/AI-Solutions-Lab-LLC/context-lake/blob/de42bd55f7b2268443fa4e46c13e74f99bdab144/docs/proposals/python-cli-template/README.md).
+requested [CLI/FastAPI review package](https://github.com/espin086/context-lake/blob/de42bd55f7b2268443fa4e46c13e74f99bdab144/docs/proposals/python-cli-template/README.md).
 It includes the template blueprint, source audit, database adapter ADRs, and
 the path from an open-source CLI to Docker and enterprise hosting.
 The review is proposed, not a claim that those features are implemented here.

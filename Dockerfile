@@ -30,5 +30,5 @@ WORKDIR /home/app
 ENTRYPOINT ["project-template"]
 CMD ["--help"]
 
-LABEL org.opencontainers.image.source="https://github.com/AI-Solutions-Lab-LLC/project-template" \
+LABEL org.opencontainers.image.source="https://github.com/espin086/project-template" \
       org.opencontainers.image.licenses="MIT"

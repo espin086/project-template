@@ -26,7 +26,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE_NAME: aisolutionslab/project-template
+  IMAGE_NAME: espin086/project-template
 
 jobs:
   decide:

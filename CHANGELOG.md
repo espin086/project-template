@@ -7,6 +7,9 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- The template names its real owner: repository URLs, the Docker image namespace
+  (`espin086/project-template`), docs and site no longer name the former organization, and
+  the package authors carry no email address.
 - Every pull request closes a GitHub issue: PR gate 5 checks `closingIssuesReferences`
   (Dependabot exempt, no label bypass), and a `pr-issue-link` hook stops Claude Code and Codex
   from opening a PR with no closing keyword. Ported from the archived personal template.

@@ -44,8 +44,8 @@ before a template mirror PR. Mirror lake first. No destination main writes or au
 ## Secrets by execution location
 
 Local: OS credential manager; ignored `.env` only when needed, outside builds and Git.
-AISL Actions: selected-repo organization or production-environment secrets. Personal repos:
-separate repo/environment setup; AISL secrets do not cross owner boundaries. Cloud Run:
+GitHub Actions: selected-repo or production-environment secrets. Personal repos:
+separate repo/environment setup; secrets do not cross owner boundaries. Cloud Run:
 Secret Manager runtime references and short-lived OIDC deployment identity. PyPI: Trusted
 Publisher binding. DockerHub: scoped publisher token. Mirrors: scoped App installation token.
 No credential values are synchronized in templates, lake files, images or mirror state.

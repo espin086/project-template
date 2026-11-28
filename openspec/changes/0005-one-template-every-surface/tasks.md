@@ -34,7 +34,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
       syncs that still name it receive nothing new until A4 repoints them.
       Check: `gh api repos/espin086/template-python-cli --jq .archived` prints `true`.
 
-- [ ] **A6. Names follow the move (maintainer re-adds secrets).** Replace the organization's
+- [x] **A6. Names follow the move (maintainer re-adds secrets).** Replace the organization's
       name, URLs and image namespace with `espin086` in `pyproject.toml`, `README.md`,
       `docs/`, `site/`, `Makefile`, `compose.yaml`, `Dockerfile` labels, workflows and
       `scripts/rename.py` defaults. Re-add the repository secrets listed in design D9.
