@@ -24,13 +24,19 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
       key, bot exemptions, docs). One commit per behavior ported.
       Test: the existing suite plus each ported behavior's test from the personal copy.
 - [ ] **A4. Repoint downstream syncs (maintainer for the capstone repo).** Set
-      `source_repo_path: AI-Solutions-Lab-LLC/project-template` in `refinery` and
+      `source_repo_path: espin086/project-template` in `refinery` and
       `econometrics`, add the read token secret the private source needs, run each sync once.
       Each is its own pull request in that repository, closing its own issue.
       Check: one successful `template-sync` run per repository, linked in #30.
 - [ ] **A5. Archive the personal copy (maintainer confirms).** Re-open its issue #9 here,
       set its description to point here, untick "Template repository", archive it.
       Check: `gh api repos/espin086/template-python-cli --jq .archived` prints `true`.
+
+- [ ] **A6. Names follow the move (maintainer re-adds secrets).** Replace the organization's
+      name, URLs and image namespace with `espin086` in `pyproject.toml`, `README.md`,
+      `docs/`, `site/`, `Makefile`, `compose.yaml`, `Dockerfile` labels, workflows and
+      `scripts/rename.py` defaults. Re-add the repository secrets listed in design D9.
+      Test: `tests/test_hooks.py::test_no_organization_names_outside_change_history`.
 
 ## Wave B: the lake folder
 

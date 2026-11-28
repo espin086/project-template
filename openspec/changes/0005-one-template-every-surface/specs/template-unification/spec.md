@@ -26,16 +26,26 @@ closing reference to an issue is refused locally and in CI.
 ### Requirement: One source for downstream repositories
 
 Every repository that syncs from a template SHALL name
-`AI-Solutions-Lab-LLC/project-template` as its source.
+`espin086/project-template` as its source.
 
 #### Scenario: Downstream configuration
 - **WHEN** `.github/workflows/template-sync.yml` is read in `refinery`, `econometrics` and
   the Gemma capstone repository
-- **THEN** `source_repo_path` SHALL be `AI-Solutions-Lab-LLC/project-template`
+- **THEN** `source_repo_path` SHALL be `espin086/project-template`
 
 #### Scenario: A sync run works
 - **WHEN** the sync workflow is run by hand once in each of those repositories
 - **THEN** the run SHALL succeed and SHALL open a pull request or report no changes
+
+### Requirement: The template names its real owner
+
+After the move to `espin086`, the template SHALL NOT name the former organization outside
+merged change folders and the changelog.
+
+#### Scenario: No stale owner
+- **WHEN** `tests/test_hooks.py` searches tracked files outside `openspec/changes/` and
+  `CHANGELOG.md`
+- **THEN** it SHALL find no `AI-Solutions-Lab-LLC`, `aisolutionslab` or `AISL`
 
 ### Requirement: No second template
 

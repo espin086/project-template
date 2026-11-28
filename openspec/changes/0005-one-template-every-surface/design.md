@@ -98,7 +98,7 @@ change falls back to A; the task records which happened.
   wheels. It is a pure render function plus a thin `__main__`, tested against a known-answer
   fixture.
 - The release workflow gains `publish-brew`, after `publish-pypi`, only when the repository
-  variable `BREW_TAP` (for example `AI-Solutions-Lab-LLC/homebrew-tap`) is set. It opens a
+  variable `BREW_TAP` (for example `espin086/homebrew-tap`) is set. It opens a
   pull request on the tap with the rendered formula. It never pushes to the tap's default
   branch. It authenticates with the `BREW_TAP_TOKEN` secret, scoped to the tap repository.
 - The tap repository is created by the maintainer. Creating it is outside this repository
@@ -157,6 +157,16 @@ Task A1 commits the full table (file, which side wins, reason) to this folder as
 The personal copy's open issue #9 (Looping agent: ship the unattended issue-to-merged
 automation to every downstream repo) is re-opened here by hand before archiving, because an
 issue cannot be transferred from a user account to an organization.
+
+## D9. Ownership
+
+The repository was transferred from `AI-Solutions-Lab-LLC` to `espin086` on 2026-11-28, with
+its issues, pull requests and branch ruleset. GitHub redirects the old address. What did not
+move: the organization's Actions secrets (`ANTHROPIC_API_KEY`, `DOCKERHUB_USERNAME`,
+`DOCKERHUB_TOKEN`, `PYPI_PROD`, `PYPI_TEST`). Until they are re-added as repository secrets,
+the Claude review workflow skips and a release cannot publish. Task A6 renames what the
+repository says about itself and lists the secrets to re-add. Names inside merged change
+folders (0000 to 0004) are history and stay as written.
 
 `claude-project-template` and `template-ds-monorepo` were archived on 2026-11-28 with a
 description that points here. Neither had downstream repos, open issues or pull requests.

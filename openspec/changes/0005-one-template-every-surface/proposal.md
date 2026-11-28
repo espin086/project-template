@@ -4,7 +4,7 @@ milestone: template v0.2.0
 depends_on: [0000-template-foundation, 0002-review-workflow]
 supersedes: [0001-connect-context-lake]
 status: proposed
-issue: https://github.com/AI-Solutions-Lab-LLC/project-template/issues/33
+issue: https://github.com/espin086/project-template/issues/33
 ---
 
 # 0005: One template, every surface
@@ -29,8 +29,9 @@ docker run <image> serve --host 0.0.0.0
 `context-lake/` is a plain, empty folder in every new project. It is not a submodule, so a
 clone never fails for lack of access to a private repository.
 
-There is one template. `espin086/template-python-cli` is archived once the repos that sync
-from it point here.
+There is one template, and it lives at `espin086/project-template`. The repository moved
+there from the `AI-Solutions-Lab-LLC` organization on 2026-11-28. `espin086/template-python-cli`
+is archived once the repos that sync from it point here.
 
 ## Why
 
@@ -87,6 +88,10 @@ budget), `0001-connect-context-lake` (superseded here), `0002-review-workflow` (
 - **Capability `template-unification`**: port what exists only in the personal copy (the
   pull-request-closes-an-issue hook, rule, Codex hook and CI gate), reconcile the files that
   differ, repoint downstream syncs, archive the personal copy.
+- **Ownership move**: the repository's own names follow it to `espin086`. 31 files name the
+  organization today (URLs in `pyproject.toml`, the image namespace, the README, docs, the
+  site page). Organization secrets did not move with the repository and are re-added as
+  repository secrets.
 - **Harness and docs**: `AGENTS.md`, `layering.md`, `openspec/config.yaml` and `README.md`
   name the new adapters and the folder. `scripts/rename.py` renames every new name.
 
