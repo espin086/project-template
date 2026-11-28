@@ -48,3 +48,13 @@ repos:
           - typer>=0.12
           - rich>=13.7
           - pydantic>=2.7
+
+  - repo: local
+    hooks:
+      - id: no-lake-gitlink
+        name: no-lake-gitlink
+        description: Refuse a gitlink (mode 160000) at context-lake/.
+        entry: bash scripts/no-lake-gitlink.sh
+        language: system
+        pass_filenames: false
+        always_run: true

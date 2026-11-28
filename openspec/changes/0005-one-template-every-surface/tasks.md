@@ -46,7 +46,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
       `context-lake/.gitkeep`, drop `.gitmodules` from `.templatesyncignore`.
       Test: `tests/test_context_lake_folder.py::test_no_gitmodules_and_no_gitlink`,
       `::test_only_gitkeep_is_tracked_and_it_is_empty`.
-- [ ] **B2. Guard hook.** Local pre-commit hook `no-lake-gitlink` with the fix in its message.
+- [x] **B2. Guard hook.** Local pre-commit hook `no-lake-gitlink` with the fix in its message.
       Test: `tests/test_context_lake_folder.py::test_gitlink_at_lake_path_fails_the_hook`
       (builds a throwaway repository in `tmp_path`).
 - [ ] **B3. Harness wording and hooks.** `AGENTS.md`, `context-lake-first.md`, the `lake`
