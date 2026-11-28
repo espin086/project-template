@@ -78,7 +78,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
       --no-editable --all-extras` into a venv, copied to a non-root runtime stage.
       Test: `tests/architecture/test_deployment_files.py::test_dockerfile_uses_uv_sync_locked_and_no_pip`;
       `make docker` smoke for `--version`.
-- [ ] **C4. uv tool install smoke.** CI job builds the wheel, installs it with
+- [x] **C4. uv tool install smoke.** CI job builds the wheel, installs it with
       `uv tool install` in a clean home, runs `<cli> --version`.
       Test: CI job `install-smoke`; `tests/test_packaging.py::test_console_script_is_declared`.
 

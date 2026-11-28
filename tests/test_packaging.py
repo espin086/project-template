@@ -118,3 +118,12 @@ def test_extras_are_api_mcp_all(wheel_metadata: str) -> None:
     assert sorted(extras) == ["all", "api", "mcp"]
     for dep in ("fastapi", "uvicorn", "mcp"):
         assert re.search(rf"^Requires-Dist: {dep}>=[^;]+; extra == 'all'$", wheel_metadata, re.M)
+
+
+def test_console_script_is_declared() -> None:
+    data = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text())
+    assert data["project"]["scripts"] == {"project-template": "project_template.cli.main:app"}
+    ci = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text()
+    assert "install-smoke:" in ci
+    assert "uv tool install" in ci
+    assert "project-template" in ci.split("install-smoke:", 1)[1].split("docker:", 1)[0]
