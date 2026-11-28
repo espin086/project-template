@@ -7,6 +7,9 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- HTTP adapter (extra `api`): `project_template.rest.app.create_app()` serves `GET /healthz`,
+  `GET /version` and `POST /hello`. A `ValueError` is a 422 with its message, any other
+  error a 500 with no traceback. Importing the module creates no app and opens no socket.
 - The package root is the public Python API: `from project_template import greet, __version__`.
   `__all__` is pinned by a snapshot test, importing loads no adapter, and a typed consumer
   script passes `mypy --strict`.

@@ -96,7 +96,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
 
 ## Wave E: HTTP adapter
 
-- [ ] **E1. `rest/app.py`.** `create_app()`, `/healthz`, `/version`, `POST /hello`, error
+- [x] **E1. `rest/app.py`.** `create_app()`, `/healthz`, `/version`, `POST /hello`, error
       mapping.
       Test: `tests/rest/test_app.py::test_healthz_and_version`, `::test_hello_matches_library`,
       `::test_blank_name_is_422_without_traceback`, `::test_import_creates_no_app_or_socket`.
