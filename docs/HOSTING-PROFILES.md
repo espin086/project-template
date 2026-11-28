@@ -4,8 +4,8 @@ The foundation ships a working Typer/Rich CLI, test/build workflows and the rele
 for PyPI, DockerHub and GHCR. FastAPI, SQLite/Postgres, vectors and production tenancy are
 planned profiles, not implemented adapters in this starter.
 
-Use the context-lake review's ADRs 0007–0019 for the decisions. The linked PR #2 installs the
-private lake; without it, the public-facing defaults below and project OpenSpec remain usable.
+Record each adopted profile as an OpenSpec change. The public-facing defaults below and the
+project OpenSpec are the starting point; no lake pages are needed.
 Do not fetch private context automatically in CI, agent review or package builds.
 
 | Capability | Local default | Initial hosted direction |
@@ -22,7 +22,7 @@ Do not fetch private context automatically in CI, agent review or package builds
 Domain/application services depend on owned ports. Concrete drivers and configuration live
 in adapters/composition. Verify each replacement with real-engine contract and migration tests;
 changing a connection URL alone is not portability. Keep public core independent of optional
-private hosted extensions, secrets and the lake. Qualify tenant isolation, restore, auth and
+private hosted extensions and secrets. Qualify tenant isolation, restore, auth and
 operational ownership before enterprise deployment.
 
 ## Workflow artifacts
@@ -31,15 +31,15 @@ Existing `.github/workflows/ci.yml` runs tests/builds. Existing `release.yml` ca
 and publishes only after version/setup gates; see RELEASING. `templates/github/cloud-run.yml`
 and `mirror-personal.yml` are inactive activation examples copied from the reviewed context
 package, with companion `templates/scripts/prepare-mirror.sh`. Do not maintain divergent copies:
-upgrade them in a reviewed template PR with the lake revision. Third-party action tags in these
+upgrade them in a reviewed template PR. Third-party action tags in these
 examples must be resolved to reviewed immutable SHAs before production activation.
 
 Cloud Run requires an implemented, tested API image pinned by digest, WIF, runtime/deployment
 accounts, Secret Manager, and the named variables. Its example starts an IAM-private service;
 application authorization is still required. No cloud resources are created in this review.
 The mirror workflow requires private personal counterparts, protected default branches and a
-scoped GitHub App. It refuses destination drift and checks the personal lake's exact source tag
-before a template mirror PR. Mirror lake first. No destination main writes or auto-merges.
+scoped GitHub App. It refuses destination drift and checks the exact source tag
+before a template mirror PR. No destination main writes or auto-merges.
 
 ## Secrets by execution location
 
@@ -48,7 +48,7 @@ GitHub Actions: selected-repo or production-environment secrets. Personal repos:
 separate repo/environment setup; secrets do not cross owner boundaries. Cloud Run:
 Secret Manager runtime references and short-lived OIDC deployment identity. PyPI: Trusted
 Publisher binding. DockerHub: scoped publisher token. Mirrors: scoped App installation token.
-No credential values are synchronized in templates, lake files, images or mirror state.
+No credential values are synchronized in templates, files, images or mirror state.
 
 Full cost assumptions and setup matrix live in the private context review. Costs target low
 traffic first; account allowances, idle database costs, cross-provider egress and backup needs

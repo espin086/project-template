@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -83,10 +84,14 @@ def test_openspec_gate_silent_with_change(repo: Path) -> None:
     assert p.stdout == ""
 
 
-def test_session_context_reports_missing_lake(repo: Path) -> None:
+def test_session_context_reports_an_empty_lake_once(repo: Path) -> None:
+    (repo / "context-lake").mkdir()
+    (repo / "context-lake" / ".gitkeep").write_bytes(b"")
     p = run_hook("session-context.sh", repo, {})
     assert p.returncode == 0
-    assert "missing" in p.stdout
+    assert p.stdout.count("no lake pages") == 1
+    assert "missing" not in p.stdout
+    assert "submodule" not in p.stdout
     assert "branch=main" in p.stdout
 
 
@@ -187,3 +192,33 @@ def test_no_organization_names_outside_change_history() -> None:
         text=True,
     )
     assert out.returncode == 1, f"former organization still named in:\n{out.stdout}"
+
+
+def test_session_context_points_at_the_lake_index_when_present(repo: Path) -> None:
+    (repo / "context-lake").mkdir()
+    (repo / "context-lake" / "README.md").write_text("# index\n")
+    p = run_hook("session-context.sh", repo, {})
+    assert "context-lake/README.md" in p.stdout
+    assert "no lake pages" not in p.stdout
+
+
+def test_lake_lookup_is_silent_when_folder_is_empty(repo: Path) -> None:
+    (repo / "context-lake").mkdir()
+    (repo / "context-lake" / ".gitkeep").write_bytes(b"")
+    p = run_hook("lake-lookup.sh", repo, {"prompt": "where is the storage decision"})
+    assert p.returncode == 0
+    assert p.stdout == ""
+
+
+def test_no_submodule_instructions_remain() -> None:
+    scanned = [REPO_ROOT / "AGENTS.md", REPO_ROOT / "openspec" / "config.yaml"]
+    for folder in (".claude", ".agents", "docs"):
+        scanned += [f for f in (REPO_ROOT / folder).rglob("*") if f.is_file()]
+    offenders = []
+    for f in scanned:
+        if f.name == "MIGRATING.md":
+            continue
+        text = f.read_text(errors="ignore")
+        if re.search(r"git submodule|submodule (update|pointer)|bump the submodule", text, re.I):
+            offenders.append(str(f.relative_to(REPO_ROOT)))
+    assert not offenders, offenders

@@ -44,4 +44,4 @@ without touching PyPI, Docker Hub or the GitHub release.
 
 `pip-audit` and Trivy block on known vulnerabilities. If a transitive advisory has no fix,
 add `--ignore-vuln <ID>` (pip-audit) or a `.trivyignore` entry with a comment naming the
-advisory and the date you will revisit it. Record the decision in `context-lake/`.
+advisory and the date you will revisit it. Record the decision in an OpenSpec change.

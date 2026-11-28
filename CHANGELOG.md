@@ -7,6 +7,9 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- Harness treats an empty `context-lake/` as normal: the session hook reports it once,
+  `lake-lookup.sh` stays silent, and rules, skills, agents and docs no longer tell anyone to
+  initialize or bump a submodule.
 - A `no-lake-gitlink` pre-commit hook refuses a commit that records a submodule at
   `context-lake/` and prints the commands that fix it.
 - Remove the `context-lake` submodule. The folder stays, tracked only as an empty

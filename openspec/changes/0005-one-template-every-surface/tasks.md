@@ -49,7 +49,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
 - [x] **B2. Guard hook.** Local pre-commit hook `no-lake-gitlink` with the fix in its message.
       Test: `tests/test_context_lake_folder.py::test_gitlink_at_lake_path_fails_the_hook`
       (builds a throwaway repository in `tmp_path`).
-- [ ] **B3. Harness wording and hooks.** `AGENTS.md`, `context-lake-first.md`, the `lake`
+- [x] **B3. Harness wording and hooks.** `AGENTS.md`, `context-lake-first.md`, the `lake`
       skill, `lake-lookup.sh`, `session-context.sh`, the four agents, `review-pr`,
       `claude-review.yml`, `openspec/config.yaml`, `docs/CONTEXT-LAKE.md`, `SECURITY.md`,
       `README.md`: an empty folder is normal; no submodule commands.

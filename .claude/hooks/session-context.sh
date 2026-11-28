@@ -8,15 +8,16 @@ active=""
 if [ -d openspec/changes ]; then
   active="$(ls -1 openspec/changes 2>/dev/null | grep -v '^archive$' | tr '\n' ' ')"
 fi
-lake_state="missing (run: git submodule update --init)"
 if [ -f context-lake/README.md ]; then
-  lake_state="context-lake/README.md ($(git -C context-lake rev-parse --short HEAD 2>/dev/null))"
-elif [ -d context-lake ]; then
-  lake_state="present but no README.md index"
+  lake_line="Context lake index: context-lake/README.md. Read it before a design decision; open only the pages a task needs."
+elif [ -n "$(find context-lake -type f ! -name .gitkeep -print -quit 2>/dev/null)" ]; then
+  lake_line="Context lake: files present but no README.md index."
+else
+  lake_line="Context lake: this project has no lake pages (context-lake/ is empty, which is normal). Use local docs and specs."
 fi
 cat <<MSG
 [project-template harness] branch=${branch}. Active OpenSpec changes: ${active:-none}.
-Context lake index: ${lake_state}. Read the index first; open only the pages a task needs.
+${lake_line}
 Procedures are skills: /lake /propose /ship /review-pr /release. Hard rules: CLAUDE.md.
 MSG
 exit 0

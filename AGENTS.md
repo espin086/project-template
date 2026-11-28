@@ -1,15 +1,14 @@
 # project-template
 
 Python CLI + library. Pure logic in `src/project_template/core/`, thin adapters in `cli/`.
-Spec-driven: no major change without an OpenSpec change folder. Design memory lives in the
-`context-lake/` submodule, not in this file.
+Spec-driven: no major change without an OpenSpec change folder. Design memory, when a project has
+any, lives in the `context-lake/` folder, not in this file.
 
 ## Read order (progressive disclosure)
 
-1. `context-lake/README.md` (the lake index) when a task needs a design decision, a rule, or a
-   template. Open only the lake pages the index points to. Never read the whole lake.
-   If missing or inaccessible, use local docs/specs and report the limit. Do not fetch private
-   context automatically in reviews or builds, or claim conformance without reading it.
+1. `context-lake/README.md` (the lake index) when the folder has pages and a task needs a
+   design decision, a rule, or a template. Open only the pages the index points to. An empty
+   folder is normal: use local docs and specs and do not claim lake conformance.
 2. `openspec/project.md` and the active change under `openspec/changes/` when implementing.
 3. Read applicable `.agents/rules/` files (linked to `.claude/rules/`). Claude loads its
    rules automatically; Codex must read them explicitly, including path-scoped rules.
@@ -54,5 +53,5 @@ openspec new change <slug>   # start a change (or /propose)
 Check the linked issue, merged planning PR, accepted scope, task-to-commit mapping, and
 `CONTRIBUTING.md` PR size target. Flag missing tests, secret exposure, adapter leaks, an undeclared setting or
 env read, a project/account/bucket literal, a cloud mutation outside the CLI, and
-unjustified scope changes. Do not fetch private lake content automatically or claim lake
-conformance when it is unavailable. Agents open PRs and address findings; the maintainer merges.
+unjustified scope changes. Do not claim lake
+conformance when the project has no lake pages. Agents open PRs and address findings; the maintainer merges.
