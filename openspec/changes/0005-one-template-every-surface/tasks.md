@@ -56,7 +56,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
       Test: `tests/test_hooks.py::test_lake_lookup_is_silent_when_folder_is_empty`,
       `::test_session_context_reports_an_empty_lake_once`,
       `::test_no_submodule_instructions_remain`.
-- [ ] **B4. Never ships.** Keep the sdist exclude and `.dockerignore` entry; prove it.
+- [x] **B4. Never ships.** Keep the sdist exclude and `.dockerignore` entry; prove it.
       Test: `tests/test_packaging.py::test_lake_files_are_not_in_wheel_or_sdist`.
 - [ ] **B5. Supersede 0001 and write `docs/MIGRATING.md`.** Mark
       `0001-connect-context-lake` superseded by this change. Document the commands a

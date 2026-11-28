@@ -7,6 +7,8 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- A test builds the wheel and sdist with files in `context-lake/` and proves none ship;
+  `hatchling` joins the dev tools so the build runs offline.
 - Harness treats an empty `context-lake/` as normal: the session hook reports it once,
   `lake-lookup.sh` stays silent, and rules, skills, agents and docs no longer tell anyone to
   initialize or bump a submodule.
