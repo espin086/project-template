@@ -100,7 +100,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
       mapping.
       Test: `tests/rest/test_app.py::test_healthz_and_version`, `::test_hello_matches_library`,
       `::test_blank_name_is_422_without_traceback`, `::test_import_creates_no_app_or_socket`.
-- [ ] **E2. `<cli> serve`.** Flags `--host`, `--port`; loopback default; missing-extra exit 3.
+- [x] **E2. `<cli> serve`.** Flags `--host`, `--port`; loopback default; missing-extra exit 3.
       Test: `tests/test_cli.py::test_serve_defaults_to_loopback`,
       `::test_serve_without_api_extra_exits_3_with_install_line`.
 - [ ] **E3. Compose service.** `compose.yaml` gains an `api` service with an explicit

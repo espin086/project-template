@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import importlib
+from types import ModuleType
+
 import typer
 from rich.console import Console
 
@@ -16,6 +19,20 @@ def _version_callback(value: bool) -> None:
         # Plain print: machine-readable, no Rich number colouring under FORCE_COLOR.
         typer.echo(__version__)
         raise typer.Exit
+
+
+def _need(extra: str, module: str) -> ModuleType:
+    """Import an optional module or exit 3 with the install line for uv and pip."""
+    try:
+        return importlib.import_module(module)
+    except ImportError as exc:
+        spec = f"project-template[{extra}]"
+        typer.echo(
+            f"This command needs the '{extra}' extra. Install it with:\n"
+            f'  uv tool install "{spec}"\n  pip install "{spec}"',
+            err=True,
+        )
+        raise typer.Exit(code=3) from exc
 
 
 @app.callback()
@@ -39,6 +56,17 @@ def hello(name: str = typer.Argument("world", help="Who to greet.")) -> None:
     except ValueError as exc:
         console.print(f"[red]error:[/red] {exc}")
         raise typer.Exit(code=2) from exc
+
+
+@app.command()
+def serve(
+    host: str = typer.Option("127.0.0.1", help="Interface to bind. Loopback by default."),
+    port: int = typer.Option(8000, help="Port to listen on."),
+) -> None:
+    """Run the HTTP adapter with uvicorn (needs the api extra)."""
+    uvicorn = _need("api", "uvicorn")
+    rest = _need("api", "project_template.rest.app")
+    uvicorn.run(rest.create_app(), host=host, port=port)
 
 
 if __name__ == "__main__":
