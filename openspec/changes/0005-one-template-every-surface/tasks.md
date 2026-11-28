@@ -118,7 +118,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
       Test: `tests/mcp_server/test_stdio.py::test_initialize_handshake_over_stdio`,
       `::test_stdout_carries_only_protocol_messages`,
       `tests/test_cli.py::test_mcp_without_extra_exits_3_with_install_line`.
-- [ ] **F3. Adapter architecture tests.** Core purity, thinness limit, parity with
+- [x] **F3. Adapter architecture tests.** Core purity, thinness limit, parity with
       `ADAPTER_EXEMPTIONS`.
       Test: `tests/architecture/test_adapters.py::test_core_imports_no_adapter`,
       `::test_adapter_functions_hold_no_logic`,

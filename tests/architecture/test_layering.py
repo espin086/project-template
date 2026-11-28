@@ -29,6 +29,11 @@ FORBIDDEN_IN_CORE = {
     "typer",
     "rich",
     "project_template.cli",
+    "project_template.rest",
+    "project_template.mcp_server",
+    "fastapi",
+    "uvicorn",
+    "mcp",
 }
 
 
