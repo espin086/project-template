@@ -123,7 +123,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
       Test: `tests/architecture/test_adapters.py::test_core_imports_no_adapter`,
       `::test_adapter_functions_hold_no_logic`,
       `::test_every_public_callable_is_on_every_surface_or_exempt`.
-- [ ] **F4. `docs/MCP.md`.** Client configuration for Claude Code and Codex with `uvx`.
+- [x] **F4. `docs/MCP.md`.** Client configuration for Claude Code and Codex with `uvx`.
       Test: `tests/test_docs.py::test_mcp_doc_names_the_real_console_script`.
 
 ## Wave G: Homebrew

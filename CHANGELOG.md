@@ -7,6 +7,7 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- `docs/MCP.md`: how to run the MCP server and register it with Claude Code and Codex using `uvx`.
 - `project-template mcp` runs the MCP server over stdio: stdout carries protocol messages only,
   logs go to stderr. Without the `mcp` extra it exits 3 and prints the uv and pip install lines.
 - MCP adapter (extra `mcp`, SDK `mcp>=2.0`): `project_template.mcp_server.server.build_server()` exposes
