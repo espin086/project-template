@@ -19,6 +19,24 @@ make check                                 # ruff, mypy, pytest, openspec valida
 Then follow `docs/RELEASING.md` one-time setup (PyPI trusted publisher, `ANTHROPIC_API_KEY`,
 `scripts/apply-ruleset.sh`, `RELEASE_ENABLED`).
 
+## Install a project built from this template
+
+Replace `project-template` with the project's name. The adapters are optional extras: `api`
+for `serve` (FastAPI and uvicorn), `mcp` for `mcp` (the MCP server), `all` for both. Without
+an extra the command exits 3 and prints the install line.
+
+| Path | Command | Adapters |
+|---|---|---|
+| uv tool | `uv tool install "project-template[all]"` | `[api]`, `[mcp]` or `[all]` |
+| uvx, no install | `uvx --from "project-template[mcp]" project-template mcp` | name the extra in `--from` |
+| pip | `pip install "project-template[all]"` | `[api]`, `[mcp]` or `[all]` |
+| Homebrew | `brew install espin086/tap/project-template` | all included |
+| Docker | `docker run --rm espin086/project-template --version` | all included |
+
+Homebrew needs a tap: see the tap setup in `docs/RELEASING.md`. The MCP server is set up for
+Claude Code and Codex in `docs/MCP.md`. `project-template serve` binds `127.0.0.1:8000`;
+in a container pass `serve --host 0.0.0.0` and publish the port.
+
 ## Shared context
 
 `context-lake/` is a plain folder, empty in the template (it holds only `.gitkeep`). A
@@ -42,7 +60,7 @@ that still has the old submodule.
 ## Layout
 
 ```
-src/project_template/   core/ (pure logic)  cli/ (Typer adapter)  __about__.py (version)
+src/project_template/   core/ (pure logic)  cli/ rest/ mcp_server/ (thin adapters)  __about__.py (version)
 tests/                  core, cli, architecture, packaging, release-script and gate contracts
 openspec/               config.yaml, project.md, changes/, specs/
 context-lake/           optional folder: decisions, rules, templates (empty in the template)
@@ -54,6 +72,7 @@ Dockerfile compose.yaml Makefile .pre-commit-config.yaml
 ## Docs
 
 - `CONTRIBUTING.md` the loop from idea to merged PR
-- `docs/RELEASING.md` release flow and one-time setup
+- `docs/RELEASING.md` release flow, one-time setup and the Homebrew tap
+- `docs/MCP.md` the MCP server for Claude Code and Codex
 - `docs/HARNESS.md` what each hook, agent, skill and rule does and why it is small
 - `SECURITY.md` what every PR is checked for

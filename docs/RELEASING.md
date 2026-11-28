@@ -35,6 +35,23 @@ Nothing publishes twice: PyPI versions are immutable, so the `decide` job is the
    PRs required on `main`, no approvals required, `All checks passed` + `PR gates` required,
    no force push, no deletion.
 
+## Homebrew tap (optional)
+
+Homebrew installs from a public URL, so this applies to a project that publishes to PyPI.
+The release workflow renders `Formula/<name>.rb` with `scripts/brew_formula.py` and opens a
+pull request on your tap. It never pushes to the tap's default branch.
+
+1. Create a public repository named `homebrew-<something>`, for example
+   `espin086/homebrew-tap`. Users install with `brew install espin086/tap/<name>`.
+2. Create a fine-grained token with access to that repository only (contents and pull
+   requests, read and write). Add it here as the secret `BREW_TAP_TOKEN`.
+3. Before arming, render a formula for a published version, then on a Mac run
+   `brew install --formula`, `brew test` and `brew audit` against it. If Homebrew's sandbox
+   blocks the network during `pip install`, switch the formula to `resource` blocks (design D5).
+4. Set the repository variable `BREW_TAP=espin086/homebrew-tap`. With it unset the
+   `publish-brew` job is skipped and the release is unaffected.
+5. Merge the tap's pull request after each release.
+
 ## Dry run
 
 `Actions > Release > Run workflow > testpypi` publishes the current version to TestPyPI

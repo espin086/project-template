@@ -7,6 +7,8 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- README lists every install path (uv tool, uvx, pip, Homebrew, Docker) and each adapter extra;
+  `docs/RELEASING.md` documents the Homebrew tap setup (`BREW_TAP`, `BREW_TAP_TOKEN`).
 - Release workflow: a `publish-brew` job renders the formula and opens a pull request on the Homebrew
   tap. It runs only for public PyPI releases when the repository variable `BREW_TAP` is set,
   authenticates with the `BREW_TAP_TOKEN` secret, and never pushes to the tap's default branch.

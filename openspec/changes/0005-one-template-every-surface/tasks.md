@@ -141,7 +141,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
       published project. Record the output here. If the wheel install is blocked, switch to
       `resource` blocks (design D5) and update G1's fixture.
       Check: the three commands' output pasted under this task.
-- [ ] **G4. Docs.** `docs/RELEASING.md` gains the tap setup; `README.md` gains the install
+- [x] **G4. Docs.** `docs/RELEASING.md` gains the tap setup; `README.md` gains the install
       table.
       Test: `tests/test_docs.py::test_readme_lists_every_install_path`.
 
