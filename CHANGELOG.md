@@ -7,6 +7,9 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- Packaging: SPDX `license = "MIT"` with `license-files` (PEP 639), dev tools in
+  `[dependency-groups]` (PEP 735) so no `dev` extra is published, and extras `api`, `mcp` and
+  `all` for the planned adapters. `hatchling>=1.27`.
 - A test builds the wheel and sdist with files in `context-lake/` and proves none ship;
   `hatchling` joins the dev tools so the build runs offline.
 - Harness treats an empty `context-lake/` as normal: the session hook reports it once,

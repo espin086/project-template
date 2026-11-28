@@ -65,7 +65,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
 
 ## Wave C: packaging
 
-- [ ] **C1. Metadata.** SPDX `license`, `license-files`, no license classifier, hatchling
+- [x] **C1. Metadata.** SPDX `license`, `license-files`, no license classifier, hatchling
       floor, `[dependency-groups] dev`, extras `api`, `mcp`, `all`.
       Test: `tests/test_packaging.py::test_license_expression_and_files`,
       `::test_dev_tools_are_a_dependency_group_not_an_extra`, `::test_extras_are_api_mcp_all`.

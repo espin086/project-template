@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
@@ -8,13 +8,13 @@ dynamic = ["version"]
 description = "Project template: Python CLI + library, Docker image, PyPI release, OpenSpec-gated changes, Claude and Codex harness."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "JJ Espinoza" }]
 keywords = ["template", "cli"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
@@ -27,6 +27,18 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+api = [
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+]
+mcp = [
+  "mcp>=1.9",
+]
+all = [
+  "project-template[api,mcp]",
+]
+
+[dependency-groups]
 dev = [
   "hatchling>=1.27",
   "pytest>=9.1.1",
@@ -35,6 +47,7 @@ dev = [
   "mypy>=2.3.1",
   "pip-audit>=2.10.1",
   "pre-commit>=4.6.2",
+  "twine>=6.1",
 ]
 
 [project.scripts]
