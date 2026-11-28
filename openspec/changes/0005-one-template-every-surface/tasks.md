@@ -153,8 +153,9 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
 - [x] **H2. Harness text.** `AGENTS.md` first line and layering rule name the three adapters;
       `FORBIDDEN_IN_CORE` gains the adapter modules; startup budget measured.
       Test: `tests/test_hooks.py::test_startup_budget_under_150_lines`.
-- [ ] **H3. Changelog and version.** `[Unreleased]` lines for every user-visible change.
+- [x] **H3. Changelog and version.** `[Unreleased]` lines for every user-visible change.
       Test: `tests/test_changelog_section.py` (existing).
 - [ ] **H4. Settings follow-up.** If 0003 has merged, declare `serve` host and port and the
       MCP transport as settings; otherwise add this as a task to 0003 in a planning amendment.
       Test: named in whichever change carries it.
+      Status: left open; change 0003 has not merged, so this needs a planning amendment to 0003.

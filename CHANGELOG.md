@@ -7,6 +7,9 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- One template for every surface (change 0005): public Python API at the package root, optional
+  HTTP (`serve`) and MCP (`mcp`) adapters, Homebrew formula from a release, and a rename script
+  that covers all of them. See the entries below for each piece.
 - `AGENTS.md` and the layering rule name the three adapters (`cli/`, `rest/`, `mcp_server/`) and the
   thinness limits; the architecture test forbids `core/` from importing any of them.
 - `scripts/rename.py` also renames the formula class (`ProjectTemplate`), and a test renames a
