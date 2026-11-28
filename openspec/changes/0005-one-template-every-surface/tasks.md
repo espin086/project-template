@@ -42,7 +42,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
 
 ## Wave B: the lake folder
 
-- [ ] **B1. Remove the submodule.** Delete `.gitmodules` and the gitlink, add a zero-byte
+- [x] **B1. Remove the submodule.** Delete `.gitmodules` and the gitlink, add a zero-byte
       `context-lake/.gitkeep`, drop `.gitmodules` from `.templatesyncignore`.
       Test: `tests/test_context_lake_folder.py::test_no_gitmodules_and_no_gitlink`,
       `::test_only_gitkeep_is_tracked_and_it_is_empty`.

@@ -7,6 +7,8 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- Remove the `context-lake` submodule. The folder stays, tracked only as an empty
+  `context-lake/.gitkeep`, so a clone needs no credentials. See `docs/MIGRATING.md` once B5 lands.
 - The template names its real owner: repository URLs, the Docker image namespace
   (`espin086/project-template`), docs and site no longer name the former organization, and
   the package authors carry no email address.
