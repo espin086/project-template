@@ -34,3 +34,13 @@ def test_makefile_and_ci_install_from_the_lock() -> None:
     release = (REPO_ROOT / ".github" / "workflows" / "release.yml").read_text()
     assert "uv build" in release
     assert "python -m build" not in release
+
+
+def test_dockerfile_uses_uv_sync_locked_and_no_pip() -> None:
+    dockerfile = (REPO_ROOT / "Dockerfile").read_text()
+    assert "uv sync --locked --no-dev --no-editable --all-extras" in dockerfile
+    assert "COPY --from=build /opt/venv /opt/venv" in dockerfile
+    assert "pip install" not in dockerfile
+    assert "pip3 install" not in dockerfile
+    assert dockerfile.count("\nFROM ") == 2, "build and runtime stages"
+    assert "USER 10001:10001" in dockerfile.split("AS runtime", 1)[1]

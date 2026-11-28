@@ -74,7 +74,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
       exported lock. CI runs `uv lock --check` and installs from the lock.
       Test: `tests/architecture/test_deployment_files.py::test_makefile_and_ci_install_from_the_lock`;
       CI job `lock-check`.
-- [ ] **C3. Image from the lock.** Multi-stage Dockerfile: `uv sync --locked --no-dev
+- [x] **C3. Image from the lock.** Multi-stage Dockerfile: `uv sync --locked --no-dev
       --no-editable --all-extras` into a venv, copied to a non-root runtime stage.
       Test: `tests/architecture/test_deployment_files.py::test_dockerfile_uses_uv_sync_locked_and_no_pip`;
       `make docker` smoke for `--version`.

@@ -7,6 +7,11 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- The image installs from the lock: a multi-stage Dockerfile runs `uv sync --locked --no-dev
+  --no-editable --all-extras` into a virtualenv and copies it into a non-root runtime stage. No
+  `pip install` remains in the image build.
+- CI `install-smoke` job builds the wheel, installs it with `uv tool install` in a clean home and
+  runs `project-template --version`.
 - `uv.lock` is committed. `make install` runs `uv sync --locked --all-extras`, `make build` runs
   `uv build`, `make audit` audits the exported lock, and CI checks `uv lock --check`, installs
   from the lock and builds with uv. The release build uses uv too.
