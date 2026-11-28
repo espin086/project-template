@@ -35,6 +35,10 @@ openspec new change <slug>   # start a change (or /propose)
 - `CHANGELOG.md` `[Unreleased]` gets a line for every user-visible change.
 - Release = bump `src/project_template/__about__.py` + CHANGELOG section + merge. Nothing manual.
 - Secrets never enter the repo or a prompt. Agent-specific settings are not universal controls.
+- Every PR closes a GitHub issue: `Closes #<n>` in the body, fixes and releases included.
+  No issue yet? Create it first (`gh issue create`). A planning PR closes its `Plan:`
+  sub-issue. `.claude/hooks/pr-issue-link.sh` (Claude and `.codex/hooks.json`) and PR gate 5
+  enforce it. Why: `.claude/rules/pr-issue-link.md`.
 - Planned with change 0003: every setting is declared once in `settings.py`; `doctor` checks it
   and every failing line carries its fix (`.claude/rules/settings-and-doctor.md`).
 - Planned with change 0004: the CLI may deploy cloud infrastructure (GCP or AWS), only securely

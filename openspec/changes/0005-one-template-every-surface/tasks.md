@@ -20,7 +20,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
       `::test_pr_create_with_body_file_closing_keyword_passes`,
       `tests/test_pr_gates.py::test_gate5_fails_without_closing_issue`,
       `::test_gate5_exempts_dependabot`, `::test_gate5_passes_for_plan_sub_issue`.
-- [ ] **A3. Reconcile the remaining files** per `unification.md` (review workflow without a
+- [x] **A3. Reconcile the remaining files** per `unification.md` (review workflow without a
       key, bot exemptions, docs). One commit per behavior ported.
       Test: the existing suite plus each ported behavior's test from the personal copy.
 - [ ] **A4. Repoint downstream syncs (maintainer for the capstone repo).** Set

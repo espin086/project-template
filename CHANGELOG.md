@@ -10,6 +10,8 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 - Every pull request closes a GitHub issue: PR gate 5 checks `closingIssuesReferences`
   (Dependabot exempt, no label bypass), and a `pr-issue-link` hook stops Claude Code and Codex
   from opening a PR with no closing keyword. Ported from the archived personal template.
+- PR template, `AGENTS.md` and `CONTRIBUTING.md` say every PR closes an issue (`Closes #N`), not
+  only the last one of a feature.
 - Plan settings registry, `doctor`, secrets checks (change 0003) and project-agnostic, secure
   GCP/AWS deployment (change 0004); add the cloud-deploy and settings-and-doctor rules;
   pin `context-lake` to change 0010, which records the sobres and template decisions as ADRs.

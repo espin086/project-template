@@ -5,7 +5,8 @@
 ## Workflow stage and traceability
 
 - Stage: <!-- planning | implementation | maintenance -->
-- Issue: <!-- Refs #N; only the final implementation PR uses Closes #N -->
+- Closes #<!-- the issue this PR closes: the Plan sub-issue for a planning PR, the task
+  sub-issue for an intermediate PR, the feature issue for the final one. Refs does not link. -->
 - OpenSpec change: <!-- openspec/changes/<slug>/ -->
 - Merged planning PR and merge commit: <!-- required for implementation; N/A + reason otherwise -->
 - Task IDs covered: <!-- one small capability, usually 1–3 tasks -->
@@ -27,7 +28,7 @@
 
 ## Checklist
 
-- [ ] Linked issue defines the problem and acceptance criteria
+- [ ] The body says `Closes #<issue>`, and that issue defines the problem and acceptance criteria
 - [ ] Planning PR contains no application feature implementation
 - [ ] For implementation: plan already merged into default branch; scope and task IDs match
 - [ ] Each completed task has a coherent commit with relevant tests and changelog
