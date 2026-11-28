@@ -7,6 +7,9 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- `scripts/brew_formula.py` renders a Homebrew formula for a release: a virtualenv in `libexec`,
+  hash-pinned wheels from `uv export`, then the project's sdist. Pure render plus a thin
+  `main`, tested against a committed known-answer formula.
 - `docs/MCP.md`: how to run the MCP server and register it with Claude Code and Codex using `uvx`.
 - `project-template mcp` runs the MCP server over stdio: stdout carries protocol messages only,
   logs go to stderr. Without the `mcp` extra it exits 3 and prints the uv and pip install lines.

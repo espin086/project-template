@@ -128,7 +128,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
 
 ## Wave G: Homebrew
 
-- [ ] **G1. Formula renderer.** `scripts/brew_formula.py`, pure render plus thin `__main__`.
+- [x] **G1. Formula renderer.** `scripts/brew_formula.py`, pure render plus thin `__main__`.
       Test: `tests/test_brew_formula.py::test_render_matches_known_answer`,
       `::test_class_name_is_camel_case_of_the_distribution`,
       `::test_requirements_carry_hashes`.
