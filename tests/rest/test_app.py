@@ -61,7 +61,7 @@ def test_import_creates_no_app_or_socket() -> None:
         "assert not [v for v in vars(m).values() if isinstance(v, FastAPI)]\n"
     )
     result = subprocess.run(
-        [sys.executable, "-I", "-c", code], capture_output=True, text=True, check=False
+        [sys.executable, "-c", code], capture_output=True, text=True, check=False
     )
     assert result.returncode == 0, result.stderr
     assert isinstance(create_app(), FastAPI)

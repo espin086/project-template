@@ -7,6 +7,9 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- `scripts/rename.py` also renames the formula class (`ProjectTemplate`), and a test renames a
+  temporary copy and runs that copy's own tests. The new names covered: extras, console script,
+  image, formula class and MCP server name.
 - README lists every install path (uv tool, uvx, pip, Homebrew, Docker) and each adapter extra;
   `docs/RELEASING.md` documents the Homebrew tap setup (`BREW_TAP`, `BREW_TAP_TOKEN`).
 - Release workflow: a `publish-brew` job renders the formula and opens a pull request on the Homebrew

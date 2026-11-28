@@ -2,8 +2,10 @@
 
     python scripts/rename.py my-project
 
-Replaces `project-template` / `project_template` / `espin086/project-template`
-across tracked files and moves `src/project_template/`. Idempotent; run once.
+Replaces `project-template` / `project_template` / `ProjectTemplate` /
+`espin086/project-template` across tracked files and moves `src/project_template/`. That covers
+the distribution, extras, console script, image, formula class and MCP server name.
+Idempotent; run once.
 """
 
 from __future__ import annotations
@@ -26,6 +28,7 @@ def main() -> int:
         print("name must be lowercase kebab-case")
         return 2
     pkg = dist.replace("-", "_")
+    klass = "".join(part.capitalize() for part in dist.split("-"))
     files = subprocess.run(
         ["git", "ls-files"],  # noqa: S607
         check=True,
@@ -42,7 +45,11 @@ def main() -> int:
             text = path.read_text()
         except UnicodeDecodeError:
             continue
-        new = text.replace("project_template", pkg).replace("project-template", dist)
+        new = (
+            text.replace("ProjectTemplate", klass)
+            .replace("project_template", pkg)
+            .replace("project-template", dist)
+        )
         if new != text:
             path.write_text(new)
             changed += 1

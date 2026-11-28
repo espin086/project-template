@@ -40,7 +40,7 @@ def test_import_has_no_side_effects_and_loads_no_adapter() -> None:
         """
     )
     result = subprocess.run(
-        [sys.executable, "-I", "-c", code], capture_output=True, text=True, check=False
+        [sys.executable, "-c", code], capture_output=True, text=True, check=False
     )
     assert result.returncode == 0, result.stderr
     assert result.stdout == ""
