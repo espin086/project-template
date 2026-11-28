@@ -7,6 +7,8 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- `compose.yaml` gains an `api` service that runs `serve --host 0.0.0.0` inside the container and
+  publishes port 8000 on the host's loopback only (`docker compose up api`).
 - `project-template serve [--host 127.0.0.1] [--port 8000]` runs the HTTP adapter with uvicorn,
   bound to loopback by default. Without the `api` extra it exits 3 and prints the uv and pip
   install lines.

@@ -103,7 +103,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
 - [x] **E2. `<cli> serve`.** Flags `--host`, `--port`; loopback default; missing-extra exit 3.
       Test: `tests/test_cli.py::test_serve_defaults_to_loopback`,
       `::test_serve_without_api_extra_exits_3_with_install_line`.
-- [ ] **E3. Compose service.** `compose.yaml` gains an `api` service with an explicit
+- [x] **E3. Compose service.** `compose.yaml` gains an `api` service with an explicit
       `--host 0.0.0.0` and a port mapping.
       Test: `tests/architecture/test_deployment_files.py::test_compose_api_service_binds_explicitly`;
       manual `docker compose up api` and `curl /healthz`, recorded in the PR.
