@@ -7,6 +7,9 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- `uv.lock` is committed. `make install` runs `uv sync --locked --all-extras`, `make build` runs
+  `uv build`, `make audit` audits the exported lock, and CI checks `uv lock --check`, installs
+  from the lock and builds with uv. The release build uses uv too.
 - Packaging: SPDX `license = "MIT"` with `license-files` (PEP 639), dev tools in
   `[dependency-groups]` (PEP 735) so no `dev` extra is published, and extras `api`, `mcp` and
   `all` for the planned adapters. `hatchling>=1.27`.

@@ -69,7 +69,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
       floor, `[dependency-groups] dev`, extras `api`, `mcp`, `all`.
       Test: `tests/test_packaging.py::test_license_expression_and_files`,
       `::test_dev_tools_are_a_dependency_group_not_an_extra`, `::test_extras_are_api_mcp_all`.
-- [ ] **C2. Lock and commands.** Commit `uv.lock`. `make install` uses
+- [x] **C2. Lock and commands.** Commit `uv.lock`. `make install` uses
       `uv sync --locked --all-extras`, `make build` uses `uv build`, `make audit` audits the
       exported lock. CI runs `uv lock --check` and installs from the lock.
       Test: `tests/architecture/test_deployment_files.py::test_makefile_and_ci_install_from_the_lock`;
