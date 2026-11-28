@@ -9,7 +9,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
 
 ## Wave A: one template (#30)
 
-- [ ] **A1. Reconciliation table.** Diff this repo against `espin086/template-python-cli` on
+- [x] **A1. Reconciliation table.** Diff this repo against `espin086/template-python-cli` on
       fresh clones. Commit `unification.md` here: every differing or one-sided file, the side
       that wins, the reason. No file is ported in this task.
       Test: `tests/test_unification_table.py::test_every_listed_file_exists_on_the_winning_side`.
