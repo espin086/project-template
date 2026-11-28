@@ -111,3 +111,51 @@ def test_stop_checklist_reminds(repo: Path) -> None:
     p = run_hook("stop-checklist.sh", repo, {})
     assert "CHANGELOG" in p.stdout
     assert "openspec" in p.stdout
+
+
+def _pr_denied(repo: Path, payload: dict[str, object]) -> bool:
+    p = run_hook("pr-issue-link.sh", repo, payload)
+    assert p.returncode == 0, p.stderr
+    if not p.stdout.strip():
+        return False
+    return bool(json.loads(p.stdout)["hookSpecificOutput"]["permissionDecision"] == "deny")
+
+
+def test_pr_create_without_closing_keyword_is_denied(repo: Path) -> None:
+    assert _pr_denied(repo, bash('gh pr create --title x --body "tidy"'))
+    assert _pr_denied(repo, bash('gh pr create --title x --body "Refs #12"'))
+    assert _pr_denied(repo, bash('cd r && gh pr create --body "tidy"'))
+    mcp = "mcp__github__create_pull_request"
+    assert _pr_denied(repo, {"tool_name": mcp, "tool_input": {"body": "tidy"}})
+
+
+def test_pr_create_with_closing_keyword_passes(repo: Path) -> None:
+    assert not _pr_denied(repo, bash('gh pr create --title x --body "Closes #12"'))
+    heredoc = "gh pr create --body \"$(cat <<'EOF'\nWhy\n\nFixes org/repo#4\nEOF\n)\""
+    assert not _pr_denied(repo, bash(heredoc))
+    assert not _pr_denied(repo, bash('gh issue create --body "hooks deny `gh pr create`"'))
+    assert not _pr_denied(repo, bash("gh pr list"))
+    mcp = "mcp__github__create_pull_request"
+    assert not _pr_denied(repo, {"tool_name": mcp, "tool_input": {"body": "Closes #1"}})
+
+
+def test_pr_create_with_body_file_closing_keyword_passes(repo: Path) -> None:
+    (repo / "ok.md").write_text("Closes #7\n")
+    (repo / "bad.md").write_text("Summary\n")
+    assert not _pr_denied(repo, bash("gh pr create -t x -F ok.md"))
+    assert _pr_denied(repo, bash("gh pr create -t x --body-file=bad.md"))
+
+
+def test_pr_issue_link_hook_runs_in_claude_and_codex() -> None:
+    claude = json.loads((REPO_ROOT / ".claude" / "settings.json").read_text())
+    codex = json.loads((REPO_ROOT / ".codex" / "hooks.json").read_text())
+    for config in (claude, codex):
+        commands = [h["command"] for e in config["hooks"]["PreToolUse"] for h in e["hooks"]]
+        assert any("pr-issue-link.sh" in c for c in commands)
+
+
+def test_pr_issue_link_hook_leaves_an_unreadable_body_file_to_ci(repo: Path) -> None:
+    p = run_hook("pr-issue-link.sh", repo, bash("gh pr create --body-file $UNSET_DIR/body.md"))
+    decision = json.loads(p.stdout)["hookSpecificOutput"]
+    assert "permissionDecision" not in decision
+    assert "could not read the PR body file" in decision["additionalContext"]

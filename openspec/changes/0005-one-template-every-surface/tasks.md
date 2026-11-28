@@ -13,7 +13,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
       fresh clones. Commit `unification.md` here: every differing or one-sided file, the side
       that wins, the reason. No file is ported in this task.
       Test: `tests/test_unification_table.py::test_every_listed_file_exists_on_the_winning_side`.
-- [ ] **A2. Port the issue-link gate.** `.claude/hooks/pr-issue-link.sh`,
+- [x] **A2. Port the issue-link gate.** `.claude/hooks/pr-issue-link.sh`,
       `.claude/rules/pr-issue-link.md` and its `.agents/rules` link, `.codex/hooks.json`,
       gate 5 in `.github/scripts/check_pr_gates.py`, the hook wiring in `.claude/settings.json`.
       Test: `tests/test_hooks.py::test_pr_create_without_closing_keyword_is_denied`,
