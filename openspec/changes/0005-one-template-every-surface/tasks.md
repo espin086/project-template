@@ -132,7 +132,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
       Test: `tests/test_brew_formula.py::test_render_matches_known_answer`,
       `::test_class_name_is_camel_case_of_the_distribution`,
       `::test_requirements_carry_hashes`.
-- [ ] **G2. `publish-brew` job.** After `publish-pypi`, only with `BREW_TAP` set and target
+- [x] **G2. `publish-brew` job.** After `publish-pypi`, only with `BREW_TAP` set and target
       public PyPI; opens a pull request on the tap.
       Test: `tests/test_release_script.py::test_brew_job_is_skipped_without_tap`,
       `::test_brew_job_opens_a_pull_request_and_never_pushes`.

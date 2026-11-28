@@ -166,6 +166,57 @@ jobs:
           # Debian security patches; a cached layer froze openssl at a CVE'd version.
           no-cache-filters: runtime
 
+  publish-brew:
+    name: Propose the Homebrew formula
+    needs: [decide, publish-pypi]
+    # Only for public PyPI and only when a tap is configured (repository variable BREW_TAP,
+    # for example espin086/homebrew-tap). The release does not wait on this job.
+    if: needs.decide.outputs.publish == 'true' && needs.decide.outputs.target == 'pypi' && vars.BREW_TAP != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          python-version: "3.12"
+      - name: Render the formula from the released sdist and the lock
+        env:
+          VERSION: ${{ needs.decide.outputs.version }}
+        run: |
+          NAME=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["name"])')
+          curl --fail --silent --show-error --retry 10 --retry-delay 15 --retry-all-errors \
+            "https://pypi.org/pypi/${NAME}/${VERSION}/json" -o release.json
+          URL=$(python -c 'import json; print(next(u["url"] for u in json.load(open("release.json"))["urls"] if u["packagetype"] == "sdist"))')
+          SHA=$(python -c 'import json; print(next(u["digests"]["sha256"] for u in json.load(open("release.json"))["urls"] if u["packagetype"] == "sdist"))')
+          uv export --locked --no-dev --no-emit-project --all-extras --no-header \
+            --format requirements-txt > requirements.txt
+          mkdir -p out
+          python scripts/brew_formula.py --sdist-url "$URL" --sha256 "$SHA" \
+            --requirements requirements.txt > "out/${NAME}.rb"
+          echo "NAME=${NAME}" >> "$GITHUB_ENV"
+      - name: Open a pull request on the tap
+        env:
+          # Fine-grained token scoped to the tap repository only.
+          GH_TOKEN: ${{ secrets.BREW_TAP_TOKEN }}
+          TAP: ${{ vars.BREW_TAP }}
+          VERSION: ${{ needs.decide.outputs.version }}
+        run: |
+          BRANCH="brew/${NAME}-${VERSION}"
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${TAP}.git" tap
+          cd tap
+          mkdir -p Formula
+          cp "../out/${NAME}.rb" "Formula/${NAME}.rb"
+          git add Formula
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "${NAME} ${VERSION}"
+          # Push a new branch only. The tap's default branch is never written to.
+          git push origin "HEAD:refs/heads/${BRANCH}"
+          gh pr create --repo "$TAP" --head "$BRANCH" \
+            --title "${NAME} ${VERSION}" \
+            --body "Formula rendered by the release workflow for ${NAME} ${VERSION}."
+
   github-release:
     name: Tag and create GitHub release
     needs: [decide, publish-pypi, publish-image]

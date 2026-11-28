@@ -7,6 +7,9 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- Release workflow: a `publish-brew` job renders the formula and opens a pull request on the Homebrew
+  tap. It runs only for public PyPI releases when the repository variable `BREW_TAP` is set,
+  authenticates with the `BREW_TAP_TOKEN` secret, and never pushes to the tap's default branch.
 - `scripts/brew_formula.py` renders a Homebrew formula for a release: a virtualenv in `libexec`,
   hash-pinned wheels from `uv export`, then the project's sdist. Pure render plus a thin
   `main`, tested against a committed known-answer formula.

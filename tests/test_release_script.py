@@ -97,3 +97,30 @@ def test_every_mode_emits_exactly_the_three_outputs(
     for target, enabled in (("pypi", ""), ("pypi", "true"), ("testpypi", "")):
         outputs, _ = run(monkeypatch, capsys, target=target, enabled=enabled, index=lambda *_: None)
         assert set(outputs) == {"version", "target", "publish"}, (target, enabled, outputs)
+
+
+def _workflow() -> str:
+    return (REPO_ROOT / ".github" / "workflows" / "release.yml").read_text()
+
+
+def _brew_job() -> str:
+    return _workflow().split("  publish-brew:\n", 1)[1].split("\n  github-release:", 1)[0]
+
+
+def test_brew_job_is_skipped_without_tap() -> None:
+    job = _brew_job()
+    assert "vars.BREW_TAP != ''" in job
+    assert "needs.decide.outputs.target == 'pypi'" in job
+    assert "needs: [decide, publish-pypi]" in job
+    # The release does not wait on the tap.
+    release = _workflow().split("  github-release:\n", 1)[1].split("  report:", 1)[0]
+    assert "publish-brew" not in release
+
+
+def test_brew_job_opens_a_pull_request_and_never_pushes() -> None:
+    job = _brew_job()
+    assert "pr create --repo" in job
+    assert "secrets.BREW_TAP_TOKEN" in job
+    pushes = [line.strip() for line in job.splitlines() if "git push" in line]
+    assert pushes == ['git push origin "HEAD:refs/heads/${BRANCH}"']
+    assert "--force" not in job
