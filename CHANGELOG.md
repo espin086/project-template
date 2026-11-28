@@ -7,6 +7,9 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- The package root is the public Python API: `from project_template import greet, __version__`.
+  `__all__` is pinned by a snapshot test, importing loads no adapter, and a typed consumer
+  script passes `mypy --strict`.
 - The image installs from the lock: a multi-stage Dockerfile runs `uv sync --locked --no-dev
   --no-editable --all-extras` into a virtualenv and copies it into a non-root runtime stage. No
   `pip install` remains in the image build.

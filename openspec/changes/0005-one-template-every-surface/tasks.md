@@ -84,7 +84,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
 
 ## Wave D: public Python API
 
-- [ ] **D1. Root exports.** `__all__`, re-exports, docstrings, the snapshot test, the clean
+- [x] **D1. Root exports.** `__all__`, re-exports, docstrings, the snapshot test, the clean
       import test, a typed consumer script checked with `mypy --strict`.
       Test: `tests/test_public_api.py::test_all_matches_snapshot`,
       `::test_every_public_name_is_documented_and_typed`,
