@@ -31,7 +31,7 @@ clone never fails for lack of access to a private repository.
 
 There is one template, and it lives at `espin086/project-template`. The repository moved
 there from the `AI-Solutions-Lab-LLC` organization on 2026-11-28. `espin086/template-python-cli`
-is archived once the repos that sync from it point here.
+was archived the same day; the repos that still sync from it are repointed in task A4.
 
 ## Why
 

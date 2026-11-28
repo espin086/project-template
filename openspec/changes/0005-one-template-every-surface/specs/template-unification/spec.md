@@ -58,7 +58,7 @@ active.
   exists on one side only, the side that wins and the reason, before any file is ported
 
 #### Scenario: The personal copy is archived
-- **WHEN** the repointed sync runs have succeeded
+- **WHEN** wave A is complete
 - **THEN** `espin086/template-python-cli` SHALL be archived, SHALL NOT be marked as a
   template repository, and its description SHALL point to this repository
-- **AND** its open issue SHALL have been re-opened in this repository first
+- **AND** its open issue SHALL have been moved to this repository first
