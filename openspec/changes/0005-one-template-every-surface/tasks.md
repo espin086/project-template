@@ -90,7 +90,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
       `::test_every_public_name_is_documented_and_typed`,
       `::test_import_has_no_side_effects_and_loads_no_adapter`,
       `::test_consumer_script_typechecks`.
-- [ ] **D2. CLI calls the root.** `cli/main.py` imports from the package root.
+- [x] **D2. CLI calls the root.** `cli/main.py` imports from the package root.
       Test: `tests/test_cli.py` (existing) and
       `tests/architecture/test_adapters.py::test_adapters_import_the_package_root`.
 

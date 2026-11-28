@@ -51,10 +51,3 @@ def test_core_has_no_io_imports(path: Path) -> None:
         if name in FORBIDDEN_IN_CORE or name.split(".")[0] in FORBIDDEN_IN_CORE
     }
     assert not bad, f"{path.relative_to(SRC)} imports I/O into core: {sorted(bad)}"
-
-
-def test_cli_does_not_define_business_logic() -> None:
-    """Adapters may only call into core. A CLI module with no core import is
-    a smell: it is probably computing something itself."""
-    main = SRC / "cli" / "main.py"
-    assert any(n.startswith("project_template.core") for n in _imports(main))

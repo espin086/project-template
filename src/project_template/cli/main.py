@@ -5,8 +5,7 @@ from __future__ import annotations
 import typer
 from rich.console import Console
 
-from project_template.__about__ import __version__
-from project_template.core.greeting import greet
+from project_template import __version__, greet
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 console = Console()
