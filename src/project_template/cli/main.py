@@ -69,5 +69,12 @@ def serve(
     uvicorn.run(rest.create_app(), host=host, port=port)
 
 
+@app.command()
+def mcp() -> None:
+    """Run the MCP server over stdio (needs the mcp extra)."""
+    server = _need("mcp", "project_template.mcp_server.server")
+    server.build_server().run("stdio")
+
+
 if __name__ == "__main__":
     app()

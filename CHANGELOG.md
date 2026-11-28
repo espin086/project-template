@@ -7,6 +7,8 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- `project-template mcp` runs the MCP server over stdio: stdout carries protocol messages only,
+  logs go to stderr. Without the `mcp` extra it exits 3 and prints the uv and pip install lines.
 - MCP adapter (extra `mcp`, SDK `mcp>=2.0`): `project_template.mcp_server.server.build_server()` exposes
   one tool per public callable, named after the function with the docstring's first line as its
   description. A `ValueError` becomes a tool error carrying its message.

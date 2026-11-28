@@ -114,7 +114,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
       version floor. `build_server()`, one tool per public callable, error mapping.
       Test: `tests/mcp_server/test_server.py::test_tools_mirror_public_api`,
       `::test_greet_tool_matches_library`, `::test_blank_name_is_a_tool_error`.
-- [ ] **F2. `<cli> mcp`.** stdio transport, logs to stderr, missing-extra exit 3.
+- [x] **F2. `<cli> mcp`.** stdio transport, logs to stderr, missing-extra exit 3.
       Test: `tests/mcp_server/test_stdio.py::test_initialize_handshake_over_stdio`,
       `::test_stdout_carries_only_protocol_messages`,
       `tests/test_cli.py::test_mcp_without_extra_exits_3_with_install_line`.

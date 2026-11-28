@@ -55,3 +55,11 @@ def test_serve_without_api_extra_exits_3_with_install_line(
     assert result.exit_code == 3
     assert 'uv tool install "project-template[api]"' in result.output
     assert 'pip install "project-template[api]"' in result.output
+
+
+def test_mcp_without_extra_exits_3_with_install_line(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(sys.modules, "project_template.mcp_server.server", None)
+    result = runner.invoke(app, ["mcp"])
+    assert result.exit_code == 3
+    assert 'uv tool install "project-template[mcp]"' in result.output
+    assert 'pip install "project-template[mcp]"' in result.output
