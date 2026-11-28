@@ -58,7 +58,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
       `::test_no_submodule_instructions_remain`.
 - [x] **B4. Never ships.** Keep the sdist exclude and `.dockerignore` entry; prove it.
       Test: `tests/test_packaging.py::test_lake_files_are_not_in_wheel_or_sdist`.
-- [ ] **B5. Supersede 0001 and write `docs/MIGRATING.md`.** Mark
+- [x] **B5. Supersede 0001 and write `docs/MIGRATING.md`.** Mark
       `0001-connect-context-lake` superseded by this change. Document the commands a
       downstream repository runs to drop its submodule and keep an empty folder.
       Test: `openspec validate --all`.

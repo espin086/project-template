@@ -15,7 +15,7 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 - A `no-lake-gitlink` pre-commit hook refuses a commit that records a submodule at
   `context-lake/` and prints the commands that fix it.
 - Remove the `context-lake` submodule. The folder stays, tracked only as an empty
-  `context-lake/.gitkeep`, so a clone needs no credentials. See `docs/MIGRATING.md` once B5 lands.
+  `context-lake/.gitkeep`, so a clone needs no credentials. See `docs/MIGRATING.md` for the steps a downstream project runs.
 - The template names its real owner: repository URLs, the Docker image namespace
   (`espin086/project-template`), docs and site no longer name the former organization, and
   the package authors carry no email address.
