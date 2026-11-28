@@ -28,8 +28,10 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
       `econometrics`, add the read token secret the private source needs, run each sync once.
       Each is its own pull request in that repository, closing its own issue.
       Check: one successful `template-sync` run per repository, linked in #30.
-- [ ] **A5. Archive the personal copy (maintainer confirms).** Re-open its issue #9 here,
-      set its description to point here, untick "Template repository", archive it.
+- [x] **A5. Archive the personal copy.** Done on 2026-11-28 at the maintainer's request, ahead
+      of A2 to A4: its open issue moved here as #38, its description points here, the template
+      flag is off, and it is archived. Its files stay readable for A1 to A3, and downstream
+      syncs that still name it receive nothing new until A4 repoints them.
       Check: `gh api repos/espin086/template-python-cli --jq .archived` prints `true`.
 
 - [ ] **A6. Names follow the move (maintainer re-adds secrets).** Replace the organization's
