@@ -7,6 +7,9 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- MCP adapter (extra `mcp`, SDK `mcp>=2.0`): `project_template.mcp_server.server.build_server()` exposes
+  one tool per public callable, named after the function with the docstring's first line as its
+  description. A `ValueError` becomes a tool error carrying its message.
 - `compose.yaml` gains an `api` service that runs `serve --host 0.0.0.0` inside the container and
   publishes port 8000 on the host's loopback only (`docker compose up api`).
 - `project-template serve [--host 127.0.0.1] [--port 8000]` runs the HTTP adapter with uvicorn,

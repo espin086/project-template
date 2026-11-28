@@ -32,7 +32,7 @@ api = [
   "uvicorn>=0.30",
 ]
 mcp = [
-  "mcp>=1.9",
+  "mcp>=2.0",
 ]
 all = [
   "project-template[api,mcp]",

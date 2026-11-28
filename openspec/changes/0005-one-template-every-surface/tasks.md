@@ -110,7 +110,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
 
 ## Wave F: MCP adapter
 
-- [ ] **F1. `mcp_server/server.py`.** Read the SDK's current docs first and record the
+- [x] **F1. `mcp_server/server.py`.** Read the SDK's current docs first and record the
       version floor. `build_server()`, one tool per public callable, error mapping.
       Test: `tests/mcp_server/test_server.py::test_tools_mirror_public_api`,
       `::test_greet_tool_matches_library`, `::test_blank_name_is_a_tool_error`.
