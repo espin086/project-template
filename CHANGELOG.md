@@ -7,6 +7,8 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- `AGENTS.md` and the layering rule name the three adapters (`cli/`, `rest/`, `mcp_server/`) and the
+  thinness limits; the architecture test forbids `core/` from importing any of them.
 - `scripts/rename.py` also renames the formula class (`ProjectTemplate`), and a test renames a
   temporary copy and runs that copy's own tests. The new names covered: extras, console script,
   image, formula class and MCP server name.

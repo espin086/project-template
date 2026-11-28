@@ -150,7 +150,7 @@ Tasks marked **(maintainer)** need access or a decision an agent does not have.
 - [x] **H1. `scripts/rename.py`.** Extras, entry points, image, formula class, MCP server name.
       Test: `tests/test_rename.py::test_renamed_copy_passes_its_own_checks`,
       `::test_no_old_names_remain_outside_history`.
-- [ ] **H2. Harness text.** `AGENTS.md` first line and layering rule name the three adapters;
+- [x] **H2. Harness text.** `AGENTS.md` first line and layering rule name the three adapters;
       `FORBIDDEN_IN_CORE` gains the adapter modules; startup budget measured.
       Test: `tests/test_hooks.py::test_startup_budget_under_150_lines`.
 - [ ] **H3. Changelog and version.** `[Unreleased]` lines for every user-visible change.

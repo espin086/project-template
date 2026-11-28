@@ -222,3 +222,20 @@ def test_no_submodule_instructions_remain() -> None:
         if re.search(r"git submodule|submodule (update|pointer)|bump the submodule", text, re.I):
             offenders.append(str(f.relative_to(REPO_ROOT)))
     assert not offenders, offenders
+
+
+def test_startup_budget_under_150_lines(repo: Path) -> None:
+    """The text every session reads first: AGENTS.md, CLAUDE.md and the session hook output.
+
+    Path-scoped rules load on demand and are not counted; the always-on rules are counted
+    separately in the change's report, not capped here.
+    """
+    agents = (REPO_ROOT / "AGENTS.md").read_text()
+    claude = (REPO_ROOT / "CLAUDE.md").read_text()
+    hook = run_hook("session-context.sh", repo, {}).stdout
+    total = len(agents.splitlines()) + len(claude.splitlines()) + len(hook.splitlines())
+    assert total < 150, f"startup text is {total} lines"
+    head = " ".join(agents.splitlines()[:4])
+    assert all(name in head for name in ("cli/", "rest/", "mcp_server/"))
+    layering = (REPO_ROOT / ".claude" / "rules" / "layering.md").read_text()
+    assert all(name in layering for name in ("cli/", "rest/", "mcp_server/"))

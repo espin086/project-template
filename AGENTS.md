@@ -1,6 +1,7 @@
 # project-template
 
-Python CLI + library. Pure logic in `src/project_template/core/`, thin adapters in `cli/`.
+Python CLI + library. Pure logic in `src/project_template/core/`, the public API at the package
+root, and three thin adapters: `cli/` (always), `rest/` (extra `api`), `mcp_server/` (extra `mcp`).
 Spec-driven: no major change without an OpenSpec change folder. Design memory, when a project has
 any, lives in the `context-lake/` folder, not in this file.
 
