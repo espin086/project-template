@@ -72,6 +72,50 @@ class _NoopMeter:
         return _NoopInstrument()
 
 
+class _AllowlistExporter:
+    """Wrap a span exporter so only allowlisted attributes leave the process.
+
+    Instrumentation libraries add attributes of their own (full URLs with query strings, hosts,
+    user agents). Filtering at export keeps those, and anything else, from carrying input.
+    """
+
+    def __init__(self, inner: Any) -> None:
+        self._inner = inner
+
+    def export(self, spans: Any) -> Any:
+        from opentelemetry.sdk.trace import ReadableSpan
+
+        clean = [
+            ReadableSpan(
+                name=s.name,
+                context=s.context,
+                parent=s.parent,
+                resource=s.resource,
+                attributes=allowed(dict(s.attributes or {})),
+                events=s.events,
+                links=s.links,
+                kind=s.kind,
+                status=s.status,
+                start_time=s.start_time,
+                end_time=s.end_time,
+                instrumentation_scope=s.instrumentation_scope,
+            )
+            for s in spans
+        ]
+        return self._inner.export(clean)
+
+    def shutdown(self) -> None:
+        self._inner.shutdown()
+
+    def force_flush(self, timeout_millis: int = 30000) -> bool:
+        return bool(self._inner.force_flush(timeout_millis))
+
+
+def _guarded(exporter: Any) -> Any:
+    """The exporter behind the allowlist. Typed ``Any``: the SDK's exporter base is a lazy import."""
+    return _AllowlistExporter(exporter)
+
+
 class _State:
     tracer_provider: Any = None
     meter_provider: Any = None
@@ -123,11 +167,13 @@ def setup(*, span_exporter: Any = None, metric_reader: Any = None) -> bool:
     resource = Resource.create({RESOURCE_SERVICE_NAME: SERVICE_NAME})
     tracer_provider = TracerProvider(resource=resource)
     if span_exporter is not None:
-        tracer_provider.add_span_processor(SimpleSpanProcessor(span_exporter))
+        tracer_provider.add_span_processor(SimpleSpanProcessor(_guarded(span_exporter)))
     else:
         from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 
-        tracer_provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
+        tracer_provider.add_span_processor(
+            BatchSpanProcessor(_guarded(OTLPSpanExporter()))
+        )
 
     readers = [metric_reader] if metric_reader is not None else []
     if metric_reader is None:

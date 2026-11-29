@@ -147,3 +147,66 @@ def test_log_record_carries_active_trace_ids(
     assert inside.trace_id == format(ctx.trace_id, "032x")  # type: ignore[attr-defined]
     assert inside.span_id == format(ctx.span_id, "016x")  # type: ignore[attr-defined]
     assert outside.trace_id == ""  # type: ignore[attr-defined]
+
+
+SENTINEL = "s3ntinel-Secr3t-9f2a"
+
+
+def _all_exported_text(spans: Any, caplog: pytest.LogCaptureFixture) -> str:
+    parts = [repr(s.to_json()) for s in spans.get_finished_spans()]
+    data = spans.metric_reader.get_metrics_data()
+    parts.append(data.to_json() if data else "")
+    parts += [f"{r.getMessage()} {r.__dict__.get('trace_id', '')}" for r in caplog.records]
+    return "\n".join(parts)
+
+
+def test_sentinel_secret_never_exported(
+    spans: InMemorySpanExporter,
+    caplog: pytest.LogCaptureFixture,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import anyio
+    from fastapi.testclient import TestClient
+    from mcp import Client
+    from typer.testing import CliRunner
+
+    from project_template.cli.main import app
+    from project_template.mcp_server.server import build_server
+    from project_template.rest.app import create_app
+
+    monkeypatch.setenv("API_TOKEN", SENTINEL)
+    CliRunner().invoke(app, ["hello", SENTINEL])
+    client = TestClient(create_app())
+    client.post(
+        f"/hello?token={SENTINEL}",
+        json={"name": SENTINEL},
+        headers={"authorization": f"Bearer {SENTINEL}"},
+    )
+    client.get(f"/healthz?api_key={SENTINEL}", headers={"x-api-key": SENTINEL})
+
+    async def call() -> None:
+        async with Client(build_server()) as c:
+            await c.call_tool("greet", {"name": SENTINEL})
+            await c.call_tool("greet", {"name": "   "})
+
+    anyio.run(call)
+    text = _all_exported_text(spans, caplog)
+    assert SENTINEL not in text
+    assert SENTINEL[-4:] not in text
+
+
+def test_version_command_within_startup_budget() -> None:
+    import time
+
+    env = {name: os.environ[name] for name in os.environ if not name.startswith("OTEL_")}
+    started = time.perf_counter()
+    done = subprocess.run(
+        [sys.executable, "-m", "project_template.cli.main", "--version"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    elapsed = time.perf_counter() - started
+    assert done.returncode == 0, done.stderr
+    assert elapsed < 2.0, f"--version took {elapsed:.2f}s with the extra installed and no endpoint"

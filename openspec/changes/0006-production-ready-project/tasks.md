@@ -52,7 +52,7 @@ Waves A and D need no other change. Wave B needs 0005. Wave C needs 0003 and 000
       `trace_id` and `span_id` on log records.
       Test: `tests/test_telemetry.py::test_duration_histogram_per_surface`,
       `::test_log_record_carries_active_trace_ids`.
-- [ ] **B4. Guard rails.** Core purity, redaction, startup budget.
+- [x] **B4. Guard rails.** Core purity, redaction, startup budget.
       Test: `tests/architecture/test_layering.py::test_core_has_no_telemetry_imports`,
       `::test_only_telemetry_module_imports_opentelemetry`,
       `tests/test_telemetry.py::test_sentinel_secret_never_exported`,

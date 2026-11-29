@@ -7,6 +7,9 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- Telemetry guard rails: `core/` may not import `opentelemetry` or the telemetry module, only
+  `telemetry.py` imports `opentelemetry`, and every exported span passes the attribute allowlist (query
+  strings, headers and bodies never leave the process).
 - Metrics per surface (`project_template.requests` counter and `project_template.duration` histogram,
   labeled `surface` and `outcome`) and `trace_id` / `span_id` on every log record while telemetry is on.
 - Spans on every surface when telemetry is configured: `cli.hello`, `http.<METHOD> <route>` (an incoming

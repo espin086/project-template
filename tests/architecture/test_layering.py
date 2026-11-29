@@ -34,6 +34,8 @@ FORBIDDEN_IN_CORE = {
     "fastapi",
     "uvicorn",
     "mcp",
+    "opentelemetry",
+    "project_template.telemetry",
 }
 
 
@@ -45,6 +47,7 @@ def _imports(path: Path) -> set[str]:
             names.update(alias.name for alias in node.names)
         elif isinstance(node, ast.ImportFrom) and node.module:
             names.add(node.module)
+            names.update(f"{node.module}.{alias.name}" for alias in node.names)
     return names
 
 
@@ -56,3 +59,20 @@ def test_core_has_no_io_imports(path: Path) -> None:
         if name in FORBIDDEN_IN_CORE or name.split(".")[0] in FORBIDDEN_IN_CORE
     }
     assert not bad, f"{path.relative_to(SRC)} imports I/O into core: {sorted(bad)}"
+
+
+def test_core_has_no_telemetry_imports() -> None:
+    assert {"opentelemetry", "project_template.telemetry"} <= FORBIDDEN_IN_CORE
+    for path in CORE.rglob("*.py"):
+        found = {n for n in _imports(path) if "telemetry" in n or n.startswith("opentelemetry")}
+        assert not found, f"{path.relative_to(SRC)} imports telemetry: {sorted(found)}"
+
+
+def test_only_telemetry_module_imports_opentelemetry() -> None:
+    offenders = [
+        str(path.relative_to(SRC))
+        for path in SRC.rglob("*.py")
+        if path.name != "telemetry.py" or path.parent != SRC
+        if any(n.split(".")[0] == "opentelemetry" for n in _imports(path))
+    ]
+    assert not offenders, offenders
