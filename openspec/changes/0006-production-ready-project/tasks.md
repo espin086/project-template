@@ -36,7 +36,7 @@ Waves A and D need no other change. Wave B needs 0005. Wave C needs 0003 and 000
 
 ## Wave B: observability (needs 0005)
 
-- [ ] **B1. `telemetry.py` and the `otel` extra.** `setup()`, `tracer()`, `meter()`, the
+- [x] **B1. `telemetry.py` and the `otel` extra.** `setup()`, `tracer()`, `meter()`, the
       attribute allowlist, the no-op path. Read the OpenTelemetry Python docs first and
       record the version floors.
       Test: `tests/test_telemetry.py::test_noop_without_endpoint_imports_no_sdk`,

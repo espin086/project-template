@@ -7,6 +7,10 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- `otel` extra and `project_template.telemetry`: `setup()`, `tracer()`, `meter()`, a span-attribute
+  allowlist and a no-op path. Off unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set; without the extra it
+  warns once on stderr and carries on. Floors: `opentelemetry-api`, `-sdk`, `-exporter-otlp` 1.45,
+  `opentelemetry-instrumentation-fastapi` 0.66b0. `all` now includes `otel`.
 - Every third-party action in every workflow is pinned to a full commit SHA with its tag in a comment
   (`astral-sh/setup-uv` moved from the non-existent `v10` tag to `v10.4.0`). `claude-review.yml` defaults to
   read-only permissions. Tests fail on an unpinned action, a missing `permissions` block or a
