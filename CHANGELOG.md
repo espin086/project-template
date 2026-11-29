@@ -7,6 +7,10 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- Every third-party action in every workflow is pinned to a full commit SHA with its tag in a comment
+  (`astral-sh/setup-uv` moved from the non-existent `v10` tag to `v10.4.0`). `claude-review.yml` defaults to
+  read-only permissions. Tests fail on an unpinned action, a missing `permissions` block or a
+  `pull_request_target` workflow that checks out code or reads secrets.
 - `QUICKSTART.md` with the create and run-locally stages, each ending in a command and its expected
   output. A `quickstart` CI job runs them in a renamed copy.
 - Runbooks in `docs/runbooks/`: index, template, deploy, rollback, incident, rotate-secret and release.

@@ -29,7 +29,7 @@ Waves A and D need no other change. Wave B needs 0005. Wave C needs 0003 and 000
 - [x] **A5. QUICKSTART, local stages.** Stages create and run locally, with expected output.
       A CI job runs them in a renamed copy.
       Test: `tests/test_docs.py::test_quickstart_stages_and_proof_commands`; CI job `quickstart`.
-- [ ] **A6. CI and release hardening.** Explicit `permissions` in every workflow, pinned
+- [x] **A6. CI and release hardening.** Explicit `permissions` in every workflow, pinned
       actions, one summary job as the required check, image scan, changelog format test.
       Test: `tests/architecture/test_deployment_files.py::test_workflows_declare_permissions_and_pin_actions`,
       `tests/test_changelog_section.py::test_unreleased_exists_and_versions_are_dated`.

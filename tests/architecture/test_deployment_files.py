@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import subprocess
 from pathlib import Path
 
@@ -51,3 +52,34 @@ def test_compose_api_service_binds_explicitly() -> None:
     api = compose.split("\n  api:", 1)[1]
     assert '["serve", "--host", "0.0.0.0", "--port", "8000"]' in api
     assert '"127.0.0.1:8000:8000"' in api, "publish on host loopback only"
+
+
+def _workflows() -> dict[str, dict[object, object]]:
+    import yaml
+
+    folder = REPO_ROOT / ".github" / "workflows"
+    return {p.name: yaml.safe_load(p.read_text()) for p in sorted(folder.glob("*.yml"))}
+
+
+def test_workflows_declare_permissions_and_pin_actions() -> None:
+    sha_pin = re.compile(r"^[\w.-]+/[\w./-]+@[0-9a-f]{40}$")
+    for name, wf in _workflows().items():
+        jobs = wf["jobs"]
+        assert isinstance(jobs, dict)
+        assert "permissions" in wf or all("permissions" in j for j in jobs.values()), name
+        # A fork-triggered workflow with secrets or a PR checkout would run untrusted code.
+        triggers = wf.get(True, wf.get("on"))  # YAML reads a bare `on` key as True
+        if isinstance(triggers, dict) and "pull_request_target" in triggers:
+            assert "actions/checkout" not in (REPO_ROOT / ".github/workflows" / name).read_text()
+            assert "secrets." not in (REPO_ROOT / ".github/workflows" / name).read_text()
+        for job in jobs.values():
+            uses = [job["uses"]] if "uses" in job else []
+            uses += [s["uses"] for s in job.get("steps", []) if "uses" in s]
+            for ref in uses:
+                if ref.startswith("./"):
+                    continue
+                assert sha_pin.match(ref), (name, ref)
+    for path in (REPO_ROOT / ".github" / "workflows").glob("*.yml"):
+        for line in path.read_text().splitlines():
+            if "uses:" in line and "@" in line and not line.strip().startswith("#"):
+                assert re.search(r"@[0-9a-f]{40} # \S+", line), (path.name, line.strip())
