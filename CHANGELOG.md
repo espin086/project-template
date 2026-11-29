@@ -7,6 +7,8 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- `scripts/coverage_badge.py` writes a Shields endpoint JSON from `coverage.xml`; the `Coverage badge`
+  workflow publishes it to the `badges` branch after a green CI run on `main`.
 - Compose profile `observability` (one `grafana/otel-lgtm` container, ports on loopback),
   `docs/OBSERVABILITY.md`, and QUICKSTART stage 3, "See a trace".
 - Telemetry guard rails: `core/` may not import `opentelemetry` or the telemetry module, only

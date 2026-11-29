@@ -64,6 +64,8 @@ Waves A and D need no other change. Wave B needs 0005. Wave C needs 0003 and 000
 - [ ] **B6. Settings.** Declare the `OTEL_*` variables in the 0003 registry so `doctor`
       reports them. If 0003 has not merged, add this task to it in a planning amendment.
       Test: `tests/architecture/test_settings.py::test_every_env_var_read_is_a_declared_setting`.
+      Not done in this change set: it needs change 0003 (the settings registry), which has not
+      been built. The `OTEL_*` variables are documented in `docs/OBSERVABILITY.md` meanwhile.
 
 ## Wave C: deploy buttons (needs 0003 and 0004)
 
@@ -96,7 +98,7 @@ Waves A and D need no other change. Wave B needs 0005. Wave C needs 0003 and 000
 
 ## Wave D: README
 
-- [ ] **D1. Coverage publishing.** `scripts/coverage_badge.py` turns the coverage report into
+- [x] **D1. Coverage publishing.** `scripts/coverage_badge.py` turns the coverage report into
       the badge JSON; a job on the default branch writes it to the `badges` branch.
       Test: `tests/test_coverage_badge.py::test_known_report_gives_known_percentage`,
       `::test_color_thresholds`.
