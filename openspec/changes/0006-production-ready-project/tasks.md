@@ -48,7 +48,7 @@ Waves A and D need no other change. Wave B needs 0005. Wave C needs 0003 and 000
       `tests/rest/test_tracing.py::test_request_span_continues_traceparent`,
       `tests/mcp_server/test_tracing.py::test_tool_call_emits_one_span`,
       `tests/test_telemetry.py::test_error_sets_status_and_records_once`.
-- [ ] **B3. Metrics and log correlation.** Counter and duration histogram per surface;
+- [x] **B3. Metrics and log correlation.** Counter and duration histogram per surface;
       `trace_id` and `span_id` on log records.
       Test: `tests/test_telemetry.py::test_duration_histogram_per_surface`,
       `::test_log_record_carries_active_trace_ids`.

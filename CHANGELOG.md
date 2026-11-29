@@ -7,6 +7,8 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- Metrics per surface (`project_template.requests` counter and `project_template.duration` histogram,
+  labeled `surface` and `outcome`) and `trace_id` / `span_id` on every log record while telemetry is on.
 - Spans on every surface when telemetry is configured: `cli.hello`, `http.<METHOD> <route>` (an incoming
   `traceparent` is continued) and `mcp.<tool>`. A failure sets the span status to ERROR and records the
   exception once; messages of input-bearing exception types are not recorded. `serve` and `mcp` are not

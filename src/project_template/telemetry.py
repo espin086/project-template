@@ -7,8 +7,10 @@ and ``meter()`` return no-op objects that need no SDK. ``core/`` never imports t
 
 from __future__ import annotations
 
+import logging
 import os
 import sys
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
@@ -76,6 +78,9 @@ class _State:
     tracer: Any = _NoopTracer()
     meter: Any = _NoopMeter()
     warned: bool = False
+    counter: Any = None
+    histogram: Any = None
+    log_factory: Any = None
 
 
 _state = _State()
@@ -136,6 +141,13 @@ def setup(*, span_exporter: Any = None, metric_reader: Any = None) -> bool:
     _state.meter_provider = meter_provider
     _state.tracer = tracer_provider.get_tracer(SERVICE_NAME)
     _state.meter = meter_provider.get_meter(SERVICE_NAME)
+    _state.counter = _state.meter.create_counter(
+        "project_template.requests", description="Commands, requests and tool calls."
+    )
+    _state.histogram = _state.meter.create_histogram(
+        "project_template.duration", unit="s", description="Duration per surface."
+    )
+    _install_log_correlation()
     return True
 
 
@@ -148,7 +160,12 @@ def shutdown() -> None:
     _state.meter_provider = None
     _state.tracer = _NoopTracer()
     _state.meter = _NoopMeter()
+    _state.counter = None
+    _state.histogram = None
     _state.warned = False
+    if _state.log_factory is not None:
+        logging.setLogRecordFactory(_state.log_factory)
+        _state.log_factory = None
 
 
 def tracer() -> Any:
@@ -162,6 +179,34 @@ def meter() -> Any:
 def allowed(attributes: dict[str, Any]) -> dict[str, Any]:
     """Keep only allowlisted attributes. Everything else is dropped, never exported."""
     return {k: v for k, v in attributes.items() if k in ALLOWED_ATTRIBUTES}
+
+
+def _install_log_correlation() -> None:
+    """Give every log record ``trace_id`` and ``span_id`` (empty when no span is active)."""
+    if _state.log_factory is not None:
+        return
+    from opentelemetry import trace
+
+    previous = logging.getLogRecordFactory()
+    _state.log_factory = previous
+
+    def factory(*args: Any, **kwargs: Any) -> logging.LogRecord:
+        record = previous(*args, **kwargs)
+        context = trace.get_current_span().get_span_context()
+        valid = context.is_valid
+        record.trace_id = format(context.trace_id, "032x") if valid else ""
+        record.span_id = format(context.span_id, "016x") if valid else ""
+        return record
+
+    logging.setLogRecordFactory(factory)
+
+
+def record_measurement(surface: str, outcome: str, seconds: float) -> None:
+    """Count one command, request or tool call and record its duration."""
+    attributes = {"surface": surface, "outcome": outcome}
+    if _state.counter is not None:
+        _state.counter.add(1, attributes)
+        _state.histogram.record(seconds, attributes)
 
 
 # Exception types whose message can carry user input. Only the type is recorded for these.
@@ -199,13 +244,20 @@ def span(
         name, record_exception=False, set_status_on_exception=False
     ) as current:
         current.set_attributes(allowed(attributes or {}))
+        started = time.perf_counter()
+        outcome = "ok"
         try:
             yield current
         except passthrough:
             raise
         except BaseException as exc:
+            outcome = "error"
             _fail(current, exc)
             raise
+        finally:
+            surface = (attributes or {}).get("surface")
+            if surface:
+                record_measurement(str(surface), outcome, time.perf_counter() - started)
 
 
 def instrument_app(app: Any) -> None:
@@ -218,6 +270,18 @@ def instrument_app(app: Any) -> None:
         name = getattr(request_span, "name", None)
         if name and request_span.is_recording():
             request_span.update_name(f"http.{name}")
+
+    async def measure(request: Any, call_next: Any) -> Any:
+        started = time.perf_counter()
+        outcome = "error"
+        try:
+            response = await call_next(request)
+            outcome = "error" if response.status_code >= 500 else "ok"
+            return response
+        finally:
+            record_measurement("http", outcome, time.perf_counter() - started)
+
+    app.middleware("http")(measure)
 
     FastAPIInstrumentor.instrument_app(
         app,
