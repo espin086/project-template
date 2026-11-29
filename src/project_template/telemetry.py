@@ -112,7 +112,7 @@ class _AllowlistExporter:
 
 
 def _guarded(exporter: Any) -> Any:
-    """The exporter behind the allowlist. Typed ``Any``: the SDK's exporter base is a lazy import."""
+    """The exporter behind the allowlist. Typed ``Any``: the SDK base class is a lazy import."""
     return _AllowlistExporter(exporter)
 
 
@@ -171,9 +171,7 @@ def setup(*, span_exporter: Any = None, metric_reader: Any = None) -> bool:
     else:
         from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 
-        tracer_provider.add_span_processor(
-            BatchSpanProcessor(_guarded(OTLPSpanExporter()))
-        )
+        tracer_provider.add_span_processor(BatchSpanProcessor(_guarded(OTLPSpanExporter())))
 
     readers = [metric_reader] if metric_reader is not None else []
     if metric_reader is None:
