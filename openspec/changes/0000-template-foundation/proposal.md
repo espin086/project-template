@@ -27,10 +27,10 @@ OpenSpec change and the context lake.
 JJ is a sole developer running several repos under `AI-Solutions-Lab-LLC`. Each repo
 re-derived its CI, release flow, and agent configuration by hand, and design decisions were
 re-explained per repo. This template fixes the mechanics once and puts the design memory in
-one shared submodule (`context-lake`, https://github.com/AI-Solutions-Lab-LLC/context-lake)
+one shared submodule (`context-lake`, a private `context-lake` repository)
 so agents read decisions instead of asking for them.
 
-Release engineering is lifted from `AI-Solutions-Lab-LLC/sobres` change
+Release engineering is lifted from an earlier private project change
 `0000-release-engineering` (its `ci.yml`, `release.yml`, `check_release.py` and contract
 tests), which proved the version-gated flow against live PyPI.
 

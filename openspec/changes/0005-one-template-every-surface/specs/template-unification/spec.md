@@ -30,7 +30,7 @@ Every repository that syncs from a template SHALL name
 
 #### Scenario: Downstream configuration
 - **WHEN** `.github/workflows/template-sync.yml` is read in `refinery`, `econometrics` and
-  the Gemma capstone repository
+  a third downstream repository
 - **THEN** `source_repo_path` SHALL be `espin086/project-template`
 
 #### Scenario: A sync run works

@@ -78,7 +78,7 @@ environment in Wave D is created by a human from their terminal and recorded in 
       confirmation and a verified export on record.
       Test: `tests/cli/test_deploy_cloud.py::test_test_never_mutates`,
       `::test_destroy_excludes_data_without_include_data_and_typed_confirmation`.
-- [ ] **C5. Container path** — `deploy check|env|compose` (sobres 0005): doctor's checks plus
+- [ ] **C5. Container path** — `deploy check|env|compose` (an earlier project, change 0005): doctor's checks plus
       image, mount, bind, token; generated compose references secrets by name only; a
       non-loopback bind with no token is an error.
       Test: `tests/cli/test_deploy.py::test_compose_references_secrets_by_name_only`,

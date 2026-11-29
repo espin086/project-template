@@ -111,7 +111,7 @@ PyPI publishes that version (see `docs/RELEASING.md`).
   only the last one of a feature.
 - Plan settings registry, `doctor`, secrets checks (change 0003) and project-agnostic, secure
   GCP/AWS deployment (change 0004); add the cloud-deploy and settings-and-doctor rules;
-  pin `context-lake` to change 0010, which records the sobres and template decisions as ADRs.
+  pin `context-lake` to change 0010, which records the earlier project's and the template's decisions as ADRs.
 - Share Claude/Codex instructions and linked skills; standardize issue-first planning, small PRs and hosting inquiry/home-page templates.
 - CI: bot-authored PRs (Dependabot) skip the Claude review jobs and the OpenSpec, CHANGELOG
   and title gates; a missing `ANTHROPIC_API_KEY` warns and skips instead of failing;
@@ -134,5 +134,5 @@ PyPI publishes that version (see `docs/RELEASING.md`).
   SemVer, Conventional Commits), Claude PR review, `.claude/` harness reading the
   `context-lake` submodule, OpenSpec change `0000-template-foundation`.
 
-[Unreleased]: https://github.com/AI-Solutions-Lab-LLC/project-template/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/AI-Solutions-Lab-LLC/project-template/releases/tag/v0.1.0
+[Unreleased]: https://github.com/espin086/project-template/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/espin086/project-template/releases/tag/v0.1.0

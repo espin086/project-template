@@ -115,7 +115,12 @@ Waves A and D need no other change. Wave B needs 0005. Wave C needs 0003 and 000
 
 ## Wave E: publication (maintainer; last)
 
-- [ ] **E1. Scan and read-through.** `gitleaks` over full history; search every tracked file,
+- [x] **E1. Scan and read-through.** Done 2026-11-29: `gitleaks` over full history and over
+      the working tree found no leaks; the personal email and private repository names were
+      replaced in tracked files. Old commits still carry the email and a hostname as commit
+      metadata; the maintainer accepted that on 2026-11-28 (the same address is public in
+      another repository's history).
+      Original task: `gitleaks` over full history; search every tracked file,
       merged change folders included, for client names, private paths and private
       repositories. Rewrite or remove what is found. Stop on a key.
       Check: both outputs pasted in #32.
