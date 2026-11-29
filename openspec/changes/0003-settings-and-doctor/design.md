@@ -1,6 +1,6 @@
 # 0003 — Design
 
-## Shape (lifted from sobres, trimmed to the template)
+## Shape (lifted from an earlier project, trimmed to the template)
 
 ```
 src/<pkg>/
@@ -30,7 +30,7 @@ resolution chain.
 | How does `--fix` stay safe? | A `Check.fix` is optional, idempotent, returns what it did, and `Check.touches_secret` is asserted `False` for every check by a test | `--fix` that rewrites config values |
 | Secret on the command line? | Never. `secrets set <key>` prompts without echo or reads stdin; `secrets set <key> <value>` is exit 2 | `--value` flag (lands in shell history) |
 | Masking | Name rule + formatter redaction; `doctor --format json` shows `present`/`missing`, never a value; a sentinel test asserts it in every format | Per-call-site masking |
-| Which settings does `init` ask? | Only `advanced=False` ones (sobres 0014); the rest through `config set` or `--advanced` | Asking everything |
+| Which settings does `init` ask? | Only `advanced=False` ones (an earlier project, change 0014); the rest through `config set` or `--advanced` | Asking everything |
 | Env var prefix | `<PKG_UPPER>_` from `__about__`/package name; `scripts/rename.py` rewrites it; `standard=True` exempts `OTEL_*`-style names | A hard-coded prefix |
 | Live validation | `Setting.validate_live` is one bounded request (5 s) run only by `doctor` and `init --verify`, skipped under `--offline` | Validating on every command |
 | Exit codes | Doctor: 0 ok, 1 any fail (or warn with `--strict`). Commands: 2 usage, 3 config/credential, 4 provider, 5 insufficient data (layering rule) | A doctor-specific code |
@@ -46,4 +46,4 @@ to "is the hosted service healthy".
 
 The container `HEALTHCHECK` (Dockerfile) runs `<cli> doctor --offline --strict --only
 runtime,configuration,secrets`; a project with an API serves `/health` from the same
-`run_checks()`. There is no second notion of health (sobres 0005, `test_health_is_doctor_not_a_second_notion`).
+`run_checks()`. There is no second notion of health (an earlier project, change 0005, `test_health_is_doctor_not_a_second_notion`).

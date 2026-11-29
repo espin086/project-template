@@ -8,7 +8,7 @@ from types import ModuleType
 import typer
 from rich.console import Console
 
-from project_template import __version__, greet
+from project_template import __version__, greet, telemetry
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 console = Console()
@@ -46,13 +46,16 @@ def main(
     ),
 ) -> None:
     """project-template command line."""
+    telemetry.setup()
 
 
 @app.command()
 def hello(name: str = typer.Argument("world", help="Who to greet.")) -> None:
     """Print a greeting. Example command; replace with real ones."""
     try:
-        console.print(greet(name))
+        with telemetry.span("cli.hello", {"surface": "cli", "cli.command": "hello"}):
+            message = greet(name)
+        console.print(message)
     except ValueError as exc:
         console.print(f"[red]error:[/red] {exc}")
         raise typer.Exit(code=2) from exc

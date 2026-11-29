@@ -34,8 +34,14 @@ api = [
 mcp = [
   "mcp>=2.0",
 ]
+otel = [
+  "opentelemetry-api>=1.45",
+  "opentelemetry-sdk>=1.45",
+  "opentelemetry-exporter-otlp>=1.45",
+  "opentelemetry-instrumentation-fastapi>=0.66b0",
+]
 all = [
-  "project-template[api,mcp]",
+  "project-template[api,mcp,otel]",
 ]
 
 [dependency-groups]

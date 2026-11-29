@@ -33,7 +33,7 @@ A repo made from this template diagnoses itself, and every failing line says how
 
 ## Why
 
-`sobres` proved this shape (`src/sobres/settings.py`, `src/sobres/doctor.py`,
+an earlier project proved this shape (`src/<pkg>/settings.py`, `src/<pkg>/doctor.py`,
 `tests/cli/test_settings.py`, `tests/cli/test_doctor.py`): one declaration per setting, a
 check registry where a failing result without a fix hint is a `ValueError`, an architecture
 test that fails the build on an undeclared `os.environ` read, and a test that every setting
@@ -52,7 +52,7 @@ Context-lake pages relied on:
 - `context-lake/context/30-adr/local/ADR-L-013-settings-and-doctor.md` (lake change 0010,
   `proposed`) records the decision; the submodule pin carries it.
 
-Prior art lifted: `AI-Solutions-Lab-LLC/sobres` changes `0001-foundation-data-and-cli`
+Prior art lifted: an earlier private project changes `0001-foundation-data-and-cli`
 (settings, doctor), `0005-docker-distribution` (`deploy check`, health = doctor),
 `0014-onboarding-defaults` (one essential setting; the rest `advanced`).
 
@@ -84,12 +84,12 @@ Prior art lifted: `AI-Solutions-Lab-LLC/sobres` changes `0001-foundation-data-an
 - Cloud checks, cloud secret backends and deployment commands (change 0004).
 - A storage port or providers; the registry only reserves the `storage`/`providers` check
   categories and the `affects` field they use.
-- A web settings page (belongs to a project's API change, as in sobres 0004).
+- A web settings page (belongs to a project's API change, as in an earlier project, change 0004).
 - Rotating or deleting secrets. `doctor --fix` never creates, changes or deletes a secret.
 
 ## Risks
 
-- Scope creep toward a full sobres port. Mitigation: the tasks list is the boundary; each task
+- Scope creep toward a full an earlier project port. Mitigation: the tasks list is the boundary; each task
   is under two hours and names its test.
 - The `hello` example command disappears from tests that reference it. Mitigation: A1 keeps
   `hello` until `init`/`doctor` land, then D1 removes it with its tests in one commit.

@@ -15,7 +15,7 @@ and read the published CLI/FastAPI template review through a pinned submodule.
 
 JJ requested connecting the AISL template to the private context-lake repo.
 The foundation advertises a submodule but currently tracks neither its gitlink
-nor `.gitmodules`. The [lake review](https://github.com/AI-Solutions-Lab-LLC/context-lake/blob/1faab36781b4c777445496a3d3fe8e4748d4bbca/docs/proposals/python-cli-template/README.md)
+nor `.gitmodules`. The lake review (a private lake page, not linked)
 defines private access and standalone builds.
 
 ## What changes
@@ -40,5 +40,5 @@ of the draft ADRs, or merge of the existing template-foundation PR.
 
 ## Sources
 
-- [Submodule contract](https://github.com/AI-Solutions-Lab-LLC/context-lake/blob/1faab36781b4c777445496a3d3fe8e4748d4bbca/docs/proposals/python-cli-template/submodule-contract.md)
+- Submodule contract (a private lake page, not linked)
 - [Template foundation](../0000-template-foundation/proposal.md)

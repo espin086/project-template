@@ -8,62 +8,64 @@ Waves A and D need no other change. Wave B needs 0005. Wave C needs 0003 and 000
 
 ## Wave A: repository standards
 
-- [ ] **A1. One formatter (maintainer confirms design D3).** Configure the chosen formatter,
+- [x] **A1. One formatter (maintainer confirms design D3).** Configure the chosen formatter,
       remove the other from pre-commit, CI, `AGENTS.md`, `CONTRIBUTING.md`, the pull request
       template and `.claude/rules`. Reformat in one commit with no other change and add its
       hash to `.git-blame-ignore-revs`.
       Test: `tests/test_hooks.py::test_one_formatter_named_everywhere`; CI format check.
-- [ ] **A2. Pre-commit set.** Add the hooks in design D4, pin each, move slow hooks to
+- [x] **A2. Pre-commit set.** Add the hooks in design D4, pin each, move slow hooks to
       `pre-push`, add `make hooks`, run `pre-commit run --all-files` in CI.
       Test: `tests/test_hooks.py::test_hook_inventory_matches_design`,
       `::test_every_hook_is_pinned`, `::test_slow_hooks_run_at_push`.
-- [ ] **A3. CODEOWNERS, issue forms, pull request template.** Area lines, `plan` and
+- [x] **A3. CODEOWNERS, issue forms, pull request template.** Area lines, `plan` and
       `incident` forms, blank issues off, the new template line.
       Test: `tests/test_repo_files.py::test_codeowners_has_default_and_area_owners`,
       `::test_issue_forms_are_valid_and_complete`, `::test_pr_template_sections`.
-- [ ] **A4. Runbooks.** Index, template, `deploy`, `rollback`, `incident`, `rotate-secret`,
+- [x] **A4. Runbooks.** Index, template, `deploy`, `rollback`, `incident`, `rotate-secret`,
       `release`. `deploy`, `rollback` and `rotate-secret` are completed in wave C when the
       commands exist; until then they carry the local and container paths only.
       Test: `tests/test_docs.py::test_runbooks_have_required_sections`,
       `::test_runbook_commands_exist`.
-- [ ] **A5. QUICKSTART, local stages.** Stages create and run locally, with expected output.
+- [x] **A5. QUICKSTART, local stages.** Stages create and run locally, with expected output.
       A CI job runs them in a renamed copy.
       Test: `tests/test_docs.py::test_quickstart_stages_and_proof_commands`; CI job `quickstart`.
-- [ ] **A6. CI and release hardening.** Explicit `permissions` in every workflow, pinned
+- [x] **A6. CI and release hardening.** Explicit `permissions` in every workflow, pinned
       actions, one summary job as the required check, image scan, changelog format test.
       Test: `tests/architecture/test_deployment_files.py::test_workflows_declare_permissions_and_pin_actions`,
       `tests/test_changelog_section.py::test_unreleased_exists_and_versions_are_dated`.
 
 ## Wave B: observability (needs 0005)
 
-- [ ] **B1. `telemetry.py` and the `otel` extra.** `setup()`, `tracer()`, `meter()`, the
+- [x] **B1. `telemetry.py` and the `otel` extra.** `setup()`, `tracer()`, `meter()`, the
       attribute allowlist, the no-op path. Read the OpenTelemetry Python docs first and
       record the version floors.
       Test: `tests/test_telemetry.py::test_noop_without_endpoint_imports_no_sdk`,
       `::test_missing_extra_warns_once_and_continues`,
       `::test_unlisted_attribute_is_dropped`.
-- [ ] **B2. Spans on the three surfaces.** CLI command, HTTP request with `traceparent`
+- [x] **B2. Spans on the three surfaces.** CLI command, HTTP request with `traceparent`
       continuation, MCP tool call; error status.
       Test: `tests/test_telemetry.py::test_cli_command_emits_one_span`,
       `tests/rest/test_tracing.py::test_request_span_continues_traceparent`,
       `tests/mcp_server/test_tracing.py::test_tool_call_emits_one_span`,
       `tests/test_telemetry.py::test_error_sets_status_and_records_once`.
-- [ ] **B3. Metrics and log correlation.** Counter and duration histogram per surface;
+- [x] **B3. Metrics and log correlation.** Counter and duration histogram per surface;
       `trace_id` and `span_id` on log records.
       Test: `tests/test_telemetry.py::test_duration_histogram_per_surface`,
       `::test_log_record_carries_active_trace_ids`.
-- [ ] **B4. Guard rails.** Core purity, redaction, startup budget.
+- [x] **B4. Guard rails.** Core purity, redaction, startup budget.
       Test: `tests/architecture/test_layering.py::test_core_has_no_telemetry_imports`,
       `::test_only_telemetry_module_imports_opentelemetry`,
       `tests/test_telemetry.py::test_sentinel_secret_never_exported`,
       `::test_version_command_within_startup_budget`.
-- [ ] **B5. Local stack and docs.** Compose profile `observability`, `docs/OBSERVABILITY.md`,
+- [x] **B5. Local stack and docs.** Compose profile `observability`, `docs/OBSERVABILITY.md`,
       the "see a trace" stage of QUICKSTART.
       Test: `tests/architecture/test_deployment_files.py::test_compose_has_observability_profile`;
       a screenshot of the trace in Grafana in the pull request.
 - [ ] **B6. Settings.** Declare the `OTEL_*` variables in the 0003 registry so `doctor`
       reports them. If 0003 has not merged, add this task to it in a planning amendment.
       Test: `tests/architecture/test_settings.py::test_every_env_var_read_is_a_declared_setting`.
+      Not done in this change set: it needs change 0003 (the settings registry), which has not
+      been built. The `OTEL_*` variables are documented in `docs/OBSERVABILITY.md` meanwhile.
 
 ## Wave C: deploy buttons (needs 0003 and 0004)
 
@@ -96,24 +98,29 @@ Waves A and D need no other change. Wave B needs 0005. Wave C needs 0003 and 000
 
 ## Wave D: README
 
-- [ ] **D1. Coverage publishing.** `scripts/coverage_badge.py` turns the coverage report into
+- [x] **D1. Coverage publishing.** `scripts/coverage_badge.py` turns the coverage report into
       the badge JSON; a job on the default branch writes it to the `badges` branch.
       Test: `tests/test_coverage_badge.py::test_known_report_gives_known_percentage`,
       `::test_color_thresholds`.
-- [ ] **D2. Banner and README.** SVG banner for light and dark themes, the first-screen
+- [x] **D2. Banner and README.** SVG banner for light and dark themes, the first-screen
       order, status badges, "Built with" logos, install commands, links to QUICKSTART,
       runbooks and CHANGELOG.
       Test: `tests/test_readme.py::test_first_screen_order`,
       `::test_every_workflow_badge_has_a_workflow`, `::test_no_static_status_claims`,
       `::test_built_with_logos_match_real_tooling`; two theme screenshots in the pull request.
-- [ ] **D3. Rename covers the README.** Banner text, badge URLs, button URLs, alt text.
+- [x] **D3. Rename covers the README.** Banner text, badge URLs, button URLs, alt text.
       Test: `tests/test_rename.py::test_readme_badges_and_banner_follow_the_rename`.
-- [ ] **D4. Scorecard workflow.** Added now, badge shown only once the repository is public.
+- [x] **D4. Scorecard workflow.** Added now, badge shown only once the repository is public.
       Test: `tests/test_readme.py::test_scorecard_badge_only_with_workflow`.
 
 ## Wave E: publication (maintainer; last)
 
-- [ ] **E1. Scan and read-through.** `gitleaks` over full history; search every tracked file,
+- [x] **E1. Scan and read-through.** Done 2026-11-29: `gitleaks` over full history and over
+      the working tree found no leaks; the personal email and private repository names were
+      replaced in tracked files. Old commits still carry the email and a hostname as commit
+      metadata; the maintainer accepted that on 2026-11-28 (the same address is public in
+      another repository's history).
+      Original task: `gitleaks` over full history; search every tracked file,
       merged change folders included, for client names, private paths and private
       repositories. Rewrite or remove what is found. Stop on a key.
       Check: both outputs pasted in #32.

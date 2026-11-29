@@ -115,7 +115,7 @@ def test_dev_tools_are_a_dependency_group_not_an_extra(wheel_metadata: str) -> N
 
 def test_extras_are_api_mcp_all(wheel_metadata: str) -> None:
     extras = re.findall(r"^Provides-Extra: (.+)$", wheel_metadata, re.M)
-    assert sorted(extras) == ["all", "api", "mcp"]
+    assert sorted(extras) == ["all", "api", "mcp", "otel"]
     for dep in ("fastapi", "uvicorn", "mcp"):
         assert re.search(rf"^Requires-Dist: {dep}>=[^;]+; extra == 'all'$", wheel_metadata, re.M)
 

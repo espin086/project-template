@@ -39,7 +39,7 @@ and applied only from a human's terminal with that human's identity; CI never ap
 
 JJ's requirement (issue #10): support AWS as well as Google Cloud, make sure the CLI is not
 pinned to any project he owns, and make it a rule that the CLI may deploy infrastructure but
-must do so securely. `sobres` change `0018-pre-earnings-options-poc` (`hosting.md`,
+must do so securely. an earlier project's change 0018 (`hosting.md`,
 `credentials-and-integration.md`, scenarios OH14–OH17) already wrote that contract for GCP:
 project with no default, Secret Manager only in cloud mode, `doctor --cloud` listing missing
 secrets by name, Terraform with remote locked state and plan-then-apply, no downloaded keys,
@@ -62,7 +62,7 @@ Context-lake pages relied on:
   plan|apply`), **ADR-C-012** (Secret Manager via ADC, WIF over service-account keys),
   **ADR-C-021** (cost guardrails). AWS was not in the lake; the divergence is recorded in
   `context-lake/context/30-adr/cloud/ADR-C-001-cloud-target.md` (lake change 0010) rather
-  than silently picked (lake `CLAUDE.md`: "Where the lake and sobres disagree, log it"), with
+  than silently picked (lake `CLAUDE.md`: "Where the lake and an earlier project disagree, log it"), with
   `ADR-C-011-infrastructure-as-code.md` and `ADR-C-012-secrets-in-cloud-mode.md` beside it.
 - `templates/github/cloud-run.yml` (0002) — the manual deploy example this change
   parametrizes (region and registry host become variables).
@@ -80,7 +80,7 @@ Context-lake pages relied on:
   checks registered in the `cloud` category, `secrets` `gcp`/`aws` backends through the
   vendor CLIs (`gcloud secrets versions add --data-file=-`, `aws secretsmanager put-secret-value
   --secret-string file:///dev/stdin`) so values stay in memory; `deploy cloud
-  plan|apply|test|destroy`; `deploy check|env|compose` for the container path (sobres 0005);
+  plan|apply|test|destroy`; `deploy check|env|compose` for the container path (an earlier project, change 0005);
   Terraform root modules `deploy/terraform/gcp/` and `deploy/terraform/aws/` with the same
   variables and outputs; CI runs `terraform fmt -check` and `validate` with no credentials.
 - **Harness**: `.claude/rules/cloud-deploy.md` (this PR) stating the rule; `AGENTS.md`
@@ -132,8 +132,8 @@ Context-lake pages relied on:
 - Creating any cloud resource from this planning PR or from CI.
 - Azure, Kubernetes (GKE/EKS), a service mesh, or multi-region.
 - A FastAPI service to deploy; the Cloud Run / App Runner service target assumes a project
-  adds one (sobres 0004). Until then the Jobs / ECS-task target deploys the CLI as a batch.
-- Choosing the hosted database. The lake's ADR-C-004 (Supabase) and sobres 0018 (Firestore)
+  adds one (an earlier project, change 0004). Until then the Jobs / ECS-task target deploys the CLI as a batch.
+- Choosing the hosted database. The lake's ADR-C-004 (Supabase) and an earlier project, change 0018 (Firestore)
   differ; a project decides in its own change. This change only carries the secrets and
   compute contract both need.
 - Secret rotation automation (a later change; the runbook records the manual path).

@@ -239,3 +239,102 @@ def test_startup_budget_under_150_lines(repo: Path) -> None:
     assert all(name in head for name in ("cli/", "rest/", "mcp_server/"))
     layering = (REPO_ROOT / ".claude" / "rules" / "layering.md").read_text()
     assert all(name in layering for name in ("cli/", "rest/", "mcp_server/"))
+
+
+FORMATTER_FILES = [
+    "AGENTS.md",
+    "CONTRIBUTING.md",
+    "openspec/config.yaml",
+    ".pre-commit-config.yaml",
+    ".github/pull_request_template.md",
+    ".github/workflows/ci.yml",
+    "Makefile",
+]
+
+
+def test_one_formatter_named_everywhere() -> None:
+    """Ruff is the only formatter: no Black or isort anywhere an agent or CI reads."""
+    texts = {name: (REPO_ROOT / name).read_text() for name in FORMATTER_FILES}
+    texts.update({p.name: p.read_text() for p in (REPO_ROOT / ".claude" / "rules").glob("*.md")})
+    for name, text in texts.items():
+        assert not re.search(r"\b(black|isort)\b", text, re.IGNORECASE), name
+    assert "ruff format" in texts["AGENTS.md"]
+    assert "ruff format" in texts["CONTRIBUTING.md"]
+    assert "Ruff" in texts[".github/pull_request_template.md"]
+    assert "ruff-format" in texts[".pre-commit-config.yaml"]
+    assert "ruff format --check" in texts[".github/workflows/ci.yml"]
+    pyproject = (REPO_ROOT / "pyproject.toml").read_text()
+    assert re.search(r"^line-length = 100$", pyproject, re.MULTILINE)
+    assert '"I"' in pyproject
+
+
+def _precommit() -> dict[str, object]:
+    import yaml
+
+    data = yaml.safe_load((REPO_ROOT / ".pre-commit-config.yaml").read_text())
+    assert isinstance(data, dict)
+    return data
+
+
+def _hooks() -> dict[str, dict[str, object]]:
+    found: dict[str, dict[str, object]] = {}
+    for repo in _precommit()["repos"]:  # type: ignore[attr-defined]
+        for hook in repo["hooks"]:
+            found[hook["id"]] = hook
+    return found
+
+
+DESIGN_D4_HOOKS = {
+    "check-added-large-files",
+    "check-merge-conflict",
+    "check-toml",
+    "check-yaml",
+    "detect-private-key",
+    "end-of-file-fixer",
+    "mixed-line-ending",
+    "trailing-whitespace",
+    "no-commit-to-branch",
+    "ruff-check",
+    "ruff-format",
+    "actionlint",
+    "hadolint-docker",
+    "gitleaks",
+    "mypy",
+    "no-lake-gitlink",
+    "openspec-validate",
+    "terraform_fmt",
+    "terraform_tflint",
+    "shellcheck",
+    "uv-lock",
+    "markdown-relative-links",
+    "check-github-workflows",
+    "check-github-issue-forms",
+}
+
+
+def test_hook_inventory_matches_design() -> None:
+    assert set(_hooks()) == DESIGN_D4_HOOKS
+
+
+def test_every_hook_is_pinned() -> None:
+    for repo in _precommit()["repos"]:  # type: ignore[attr-defined]
+        if repo["repo"] == "local":
+            continue
+        rev = str(repo["rev"])
+        assert rev not in {"main", "master", "HEAD", "latest"}, repo["repo"]
+        assert re.fullmatch(r"v?\d+(\.\d+)+|[0-9a-f]{40}", rev), (repo["repo"], rev)
+
+
+def test_slow_hooks_run_at_push() -> None:
+    hooks = _hooks()
+    for slow in ("mypy", "terraform_tflint"):
+        assert hooks[slow]["stages"] == ["pre-push"], slow
+    assert _precommit()["default_stages"] == ["pre-commit"]
+    for fast in ("ruff-check", "ruff-format", "shellcheck", "openspec-validate"):
+        assert "stages" not in hooks[fast], fast
+    makefile = (REPO_ROOT / "Makefile").read_text()
+    assert "hooks:" in makefile
+    assert "--hook-stage pre-push" in makefile
+    ci = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text()
+    assert "pre-commit run --all-files --hook-stage pre-commit" in ci
+    assert "pre-commit run --all-files --hook-stage pre-push" in ci

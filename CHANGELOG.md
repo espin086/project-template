@@ -7,6 +7,49 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-29
+
+- `scorecard.yml` (OpenSSF Scorecard) runs weekly and on `main` once the repository is public. The README
+  badge line is in `docs/RELEASING.md` and is added after the first published result.
+- `scripts/rename.py` is tested to carry the new name and `--owner` through the README badges, the
+  coverage endpoint URL, the banner text and the image alt text.
+- README opens with an SVG banner, one sentence, live status badges (CI, coverage, CodeQL, license),
+  install commands and a labeled "Built with" row, then what each surface offers and the command that
+  proves it. No badge states a fixed result. Cloud deploy buttons arrive with changes 0003 and 0004.
+- `scripts/coverage_badge.py` writes a Shields endpoint JSON from `coverage.xml`; the `Coverage badge`
+  workflow publishes it to the `badges` branch after a green CI run on `main`.
+- Compose profile `observability` (one `grafana/otel-lgtm` container, ports on loopback),
+  `docs/OBSERVABILITY.md`, and QUICKSTART stage 3, "See a trace".
+- Telemetry guard rails: `core/` may not import `opentelemetry` or the telemetry module, only
+  `telemetry.py` imports `opentelemetry`, and every exported span passes the attribute allowlist (query
+  strings, headers and bodies never leave the process).
+- Metrics per surface (`project_template.requests` counter and `project_template.duration` histogram,
+  labeled `surface` and `outcome`) and `trace_id` / `span_id` on every log record while telemetry is on.
+- Spans on every surface when telemetry is configured: `cli.hello`, `http.<METHOD> <route>` (an incoming
+  `traceparent` is continued) and `mcp.<tool>`. A failure sets the span status to ERROR and records the
+  exception once; messages of input-bearing exception types are not recorded. `serve` and `mcp` are not
+  wrapped in a span, since their work is traced per request and per tool call.
+- `otel` extra and `project_template.telemetry`: `setup()`, `tracer()`, `meter()`, a span-attribute
+  allowlist and a no-op path. Off unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set; without the extra it
+  warns once on stderr and carries on. Floors: `opentelemetry-api`, `-sdk`, `-exporter-otlp` 1.45,
+  `opentelemetry-instrumentation-fastapi` 0.66b0. `all` now includes `otel`.
+- Every third-party action in every workflow is pinned to a full commit SHA with its tag in a comment
+  (`astral-sh/setup-uv` moved from the non-existent `v10` tag to `v10.4.0`). `claude-review.yml` defaults to
+  read-only permissions. Tests fail on an unpinned action, a missing `permissions` block or a
+  `pull_request_target` workflow that checks out code or reads secrets.
+- `QUICKSTART.md` with the create and run-locally stages, each ending in a command and its expected
+  output. A `quickstart` CI job runs them in a renamed copy.
+- Runbooks in `docs/runbooks/`: index, template, deploy, rollback, incident, rotate-secret and release.
+  Deploy, rollback and rotate-secret cover local and container paths until cloud deploy lands.
+- CODEOWNERS lists each area (`.github/`, `deploy/`, `openspec/`, the telemetry module). New issue forms
+  `plan` and `incident`; the pull request template asks for observability and deploy impact.
+  `scripts/rename.py` takes `--owner <github-login>` to set the owner everywhere.
+- Pre-commit now also checks shell (`shellcheck`), the lock file, workflows and issue forms
+  (`check-jsonschema`), changed OpenSpec folders, relative Markdown links and Terraform under
+  `deploy/`. Hooks are pinned; `mypy` and `tflint` run at push. `make hooks` runs every stage and CI
+  runs the same two stages with `--all-files`.
+- Ruff is the only formatter (`ruff format` plus Ruff's import rule, line length 100). The Black and
+  isort instructions are gone from `AGENTS.md`, `CONTRIBUTING.md` and the pull request template.
 - One template for every surface (change 0005): public Python API at the package root, optional
   HTTP (`serve`) and MCP (`mcp`) adapters, Homebrew formula from a release, and a rename script
   that covers all of them. See the entries below for each piece.
@@ -70,7 +113,7 @@ PyPI publishes that version (see `docs/RELEASING.md`).
   only the last one of a feature.
 - Plan settings registry, `doctor`, secrets checks (change 0003) and project-agnostic, secure
   GCP/AWS deployment (change 0004); add the cloud-deploy and settings-and-doctor rules;
-  pin `context-lake` to change 0010, which records the sobres and template decisions as ADRs.
+  pin `context-lake` to change 0010, which records the earlier project's and the template's decisions as ADRs.
 - Share Claude/Codex instructions and linked skills; standardize issue-first planning, small PRs and hosting inquiry/home-page templates.
 - CI: bot-authored PRs (Dependabot) skip the Claude review jobs and the OpenSpec, CHANGELOG
   and title gates; a missing `ANTHROPIC_API_KEY` warns and skips instead of failing;
@@ -83,6 +126,10 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 - Connect the private AISL context lake as a pinned submodule, link the CLI/FastAPI
   review package, and keep automated review checkout independent of lake credentials.
 
+### Fixed
+
+- Install commands use the GitHub source; the PyPI name `project-template` belongs to another project.
+
 ## [0.1.0] - 2026-09-12
 
 ### Added
@@ -93,5 +140,6 @@ PyPI publishes that version (see `docs/RELEASING.md`).
   SemVer, Conventional Commits), Claude PR review, `.claude/` harness reading the
   `context-lake` submodule, OpenSpec change `0000-template-foundation`.
 
-[Unreleased]: https://github.com/AI-Solutions-Lab-LLC/project-template/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/AI-Solutions-Lab-LLC/project-template/releases/tag/v0.1.0
+[Unreleased]: https://github.com/espin086/project-template/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/espin086/project-template/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/espin086/project-template/releases/tag/v0.1.0

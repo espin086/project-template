@@ -37,13 +37,13 @@ was archived the same day; the repos that still sync from it are repointed in ta
 
 The template ships a Typer CLI over a pure `core/` and one example command. Every project made
 from it re-derives the same four things by hand: an importable API, an HTTP service, an MCP
-server so agents can call the project, and an install path other than cloning. `sobres`,
+server so agents can call the project, and an install path other than cloning. an earlier project,
 `refinery` and `econometrics` each did part of this differently.
 
 Three specific defects drive the change:
 
 - **The lake is a private submodule.** `.gitmodules` points at
-  `AI-Solutions-Lab-LLC/context-lake`. A contributor without access gets a failed
+  a private `context-lake` repository. A contributor without access gets a failed
   `git clone --recurse-submodules`, and every project is tied to one lake. JJ's requirement
   (issue #33): the folder exists, holds no files, and is not a submodule.
 - **Packaging is one standard behind.** `license = { file = "LICENSE" }` and the license

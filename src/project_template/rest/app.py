@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from project_template import __version__, greet
+from project_template import __version__, greet, telemetry
 
 
 class HelloRequest(BaseModel):
@@ -50,4 +50,5 @@ def create_app() -> FastAPI:
         """Greet by name."""
         return HelloResponse(message=greet(body.name))
 
+    telemetry.instrument_app(app)
     return app

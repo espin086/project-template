@@ -3,7 +3,7 @@
 ### Requirement: Pinned private context
 
 The template SHALL track a `context-lake` gitlink and a `.gitmodules` entry
-whose URL is `https://github.com/AI-Solutions-Lab-LLC/context-lake.git`.
+whose URL is a private `context-lake` repository.
 The pin SHALL include the requested CLI/FastAPI review documentation.
 
 #### Scenario: Initialize as a maintainer
