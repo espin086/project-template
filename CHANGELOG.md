@@ -7,6 +7,8 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-29
+
 - `scorecard.yml` (OpenSSF Scorecard) runs weekly and on `main` once the repository is public. The README
   badge line is in `docs/RELEASING.md` and is added after the first published result.
 - `scripts/rename.py` is tested to carry the new name and `--owner` through the README badges, the
@@ -138,5 +140,6 @@ PyPI publishes that version (see `docs/RELEASING.md`).
   SemVer, Conventional Commits), Claude PR review, `.claude/` harness reading the
   `context-lake` submodule, OpenSpec change `0000-template-foundation`.
 
-[Unreleased]: https://github.com/espin086/project-template/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/espin086/project-template/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/espin086/project-template/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/espin086/project-template/releases/tag/v0.1.0
