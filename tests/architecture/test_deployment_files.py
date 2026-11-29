@@ -83,3 +83,20 @@ def test_workflows_declare_permissions_and_pin_actions() -> None:
         for line in path.read_text().splitlines():
             if "uses:" in line and "@" in line and not line.strip().startswith("#"):
                 assert re.search(r"@[0-9a-f]{40} # \S+", line), (path.name, line.strip())
+
+
+def test_compose_has_observability_profile() -> None:
+    import yaml
+
+    compose = yaml.safe_load((REPO_ROOT / "compose.yaml").read_text())
+    lgtm = compose["services"]["lgtm"]
+    assert lgtm["profiles"] == ["observability"]
+    assert lgtm["image"].startswith("grafana/otel-lgtm")
+    for port in lgtm["ports"]:
+        assert port.startswith("127.0.0.1:"), "publish on host loopback only"
+    assert {p.split(":")[1] for p in lgtm["ports"]} >= {"3000", "4318"}
+    others = [s for name, s in compose["services"].items() if name != "lgtm"]
+    assert all("profiles" not in s for s in others), "default `up` must not start the stack"
+    docs = (REPO_ROOT / "docs" / "OBSERVABILITY.md").read_text()
+    assert "docker compose --profile observability up -d lgtm" in docs
+    assert "http://127.0.0.1:3000" in docs

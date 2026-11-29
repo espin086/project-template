@@ -57,7 +57,7 @@ Waves A and D need no other change. Wave B needs 0005. Wave C needs 0003 and 000
       `::test_only_telemetry_module_imports_opentelemetry`,
       `tests/test_telemetry.py::test_sentinel_secret_never_exported`,
       `::test_version_command_within_startup_budget`.
-- [ ] **B5. Local stack and docs.** Compose profile `observability`, `docs/OBSERVABILITY.md`,
+- [x] **B5. Local stack and docs.** Compose profile `observability`, `docs/OBSERVABILITY.md`,
       the "see a trace" stage of QUICKSTART.
       Test: `tests/architecture/test_deployment_files.py::test_compose_has_observability_profile`;
       a screenshot of the trace in Grafana in the pull request.

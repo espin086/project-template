@@ -96,7 +96,7 @@ def test_quickstart_stages_and_proof_commands() -> None:
     stages = re.split(r"^## (Stage \d+: .+)$", text, flags=re.M)[1:]
     titles = stages[0::2]
     bodies = stages[1::2]
-    assert titles == ["Stage 1: Create", "Stage 2: Run locally"]
+    assert titles == ["Stage 1: Create", "Stage 2: Run locally", "Stage 3: See a trace"]
     for title, body in zip(titles, bodies, strict=True):
         assert "Expected output" in body, title
         last_block = re.findall(r"```(\w+)\n(.*?)```", body, re.S)[-1]

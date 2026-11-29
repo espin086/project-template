@@ -7,6 +7,8 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- Compose profile `observability` (one `grafana/otel-lgtm` container, ports on loopback),
+  `docs/OBSERVABILITY.md`, and QUICKSTART stage 3, "See a trace".
 - Telemetry guard rails: `core/` may not import `opentelemetry` or the telemetry module, only
   `telemetry.py` imports `opentelemetry`, and every exported span passes the attribute allowlist (query
   strings, headers and bodies never leave the process).

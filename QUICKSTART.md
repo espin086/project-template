@@ -3,8 +3,7 @@
 From a new copy of this template to a running application, in minutes. Each stage ends with
 one command that proves it worked, and the output you should see.
 
-Stages 1 and 2 are here. Stage 3 (see a trace) arrives with the observability work, and
-stages 4 and 5 (deploy, then verify and tear down) arrive with the cloud deploy changes
+Stages 1 to 3 are here. Stages 4 and 5 (deploy, then verify and tear down) arrive with the cloud deploy changes
 0003 and 0004.
 
 ## Stage 1: Create
@@ -50,3 +49,23 @@ Expected output of `curl`:
 ```text
 {"status":"ok"}
 ```
+
+## Stage 3: See a trace
+
+Needs Docker for the local Grafana stack, and the `otel` extra (already installed by the
+`--all-extras` of stage 1). The full explanation is in [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md).
+
+```bash
+docker compose --profile observability up -d lgtm
+OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 uv run my-project serve --port 8000
+curl -s http://127.0.0.1:8000/healthz
+```
+
+Expected output of `curl`:
+
+```text
+{"status":"ok"}
+```
+
+Then open <http://127.0.0.1:3000>, go to Explore, choose the Tempo data source and find the span
+`http.GET /healthz` for service `project-template`.
