@@ -102,7 +102,7 @@ Waves A and D need no other change. Wave B needs 0005. Wave C needs 0003 and 000
       the badge JSON; a job on the default branch writes it to the `badges` branch.
       Test: `tests/test_coverage_badge.py::test_known_report_gives_known_percentage`,
       `::test_color_thresholds`.
-- [ ] **D2. Banner and README.** SVG banner for light and dark themes, the first-screen
+- [x] **D2. Banner and README.** SVG banner for light and dark themes, the first-screen
       order, status badges, "Built with" logos, install commands, links to QUICKSTART,
       runbooks and CHANGELOG.
       Test: `tests/test_readme.py::test_first_screen_order`,

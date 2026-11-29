@@ -7,6 +7,9 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- README opens with an SVG banner, one sentence, live status badges (CI, coverage, CodeQL, license),
+  install commands and a labeled "Built with" row, then what each surface offers and the command that
+  proves it. No badge states a fixed result. Cloud deploy buttons arrive with changes 0003 and 0004.
 - `scripts/coverage_badge.py` writes a Shields endpoint JSON from `coverage.xml`; the `Coverage badge`
   workflow publishes it to the `badges` branch after a green CI run on `main`.
 - Compose profile `observability` (one `grafana/otel-lgtm` container, ports on loopback),

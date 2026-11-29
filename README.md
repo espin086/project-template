@@ -1,23 +1,58 @@
-# project-template
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="project-template: one tested Python library, with a CLI, an HTTP API and an MCP server on top" width="100%">
+</p>
 
-[Project home page](site/index.html) · [Contribution workflow](CONTRIBUTING.md) · [Claude/Codex harness](docs/AGENT-HARNESS.md) · [Hosting profiles](docs/HOSTING-PROFILES.md)
+A Python template that gives a new project a CLI, an HTTP API and an MCP server over one tested library, with spec-driven changes, CI, a release pipeline and optional OpenTelemetry tracing already wired.
 
-Template for a Python CLI + library repo. Spec-driven (OpenSpec), an optional
-`context-lake/` folder for design memory, Claude Code harness, and a release pipeline
-that ships to PyPI, Docker Hub, GHCR and GitHub Releases from a version bump.
+[![CI](https://github.com/espin086/project-template/actions/workflows/ci.yml/badge.svg)](https://github.com/espin086/project-template/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fespin086%2Fproject-template%2Fbadges%2Fcoverage.json)](https://github.com/espin086/project-template/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/espin086/project-template/actions/workflows/codeql.yml/badge.svg)](https://github.com/espin086/project-template/actions/workflows/codeql.yml)
+[![License](https://img.shields.io/github/license/espin086/project-template)](https://github.com/espin086/project-template/blob/main/LICENSE)
 
-## Start a project
-
-```
-gh repo create espin086/<name> --template espin086/project-template --private --clone
+```bash
+gh repo create <you>/<name> --template espin086/project-template --private --clone
 cd <name>
-python scripts/rename.py <name>            # renames package, dist, image
-make install                               # uv venv, editable install, pre-commit
-make check                                 # ruff, mypy, pytest, openspec validate
+python scripts/rename.py <name> --owner <you>   # renames package, image, badges and banner
+make install                                    # uv env from the lock file, pre-commit hooks
+make check                                      # ruff, mypy, pytest, openspec validate
 ```
 
-Then follow `docs/RELEASING.md` one-time setup (PyPI trusted publisher, `ANTHROPIC_API_KEY`,
-`scripts/apply-ruleset.sh`, `RELEASE_ENABLED`).
+**Built with**
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![uv](https://img.shields.io/badge/uv-DE5FE9?logo=uv&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![MCP](https://img.shields.io/badge/MCP-000000?logo=modelcontextprotocol&logoColor=white)
+![Typer](https://img.shields.io/badge/Typer-000000?logo=typer&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-425CC7?logo=opentelemetry&logoColor=white)
+![Ruff](https://img.shields.io/badge/Ruff-D7FF64?logo=ruff&logoColor=black)
+![pre-commit](https://img.shields.io/badge/pre--commit-FAB040?logo=pre-commit&logoColor=black)
+![OpenSpec](https://img.shields.io/badge/OpenSpec-444444)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white)
+
+## What you get
+
+Each row has a command that proves it, run from a checkout after `make install`.
+
+| Surface | What it is | Prove it |
+|---|---|---|
+| Library | `greet` and the public API in `project_template`, pure logic in `core/` | `uv run python -c "import project_template as p; print(p.greet('JJ'))"` |
+| CLI | Typer command line | `uv run project-template hello JJ` |
+| HTTP API | FastAPI adapter, loopback by default | `uv run project-template serve`, then `curl -s http://127.0.0.1:8000/healthz` |
+| MCP server | One tool per public function, over stdio | `uv run pytest tests/mcp_server -q` |
+| Tracing | OpenTelemetry spans and metrics, off until an endpoint is set | [QUICKSTART stage 3](QUICKSTART.md) |
+| Quality gate | lint, types, tests with a coverage floor, OpenSpec validation | `make check` |
+| Release | PyPI, Docker Hub, GHCR and a GitHub release from a version bump | [release runbook](docs/runbooks/release.md) |
+
+Cloud deploy buttons arrive with changes 0003 and 0004. Until then the template runs locally and
+as a container image.
+
+## Read next
+
+- [QUICKSTART](QUICKSTART.md) from a new copy to a running app
+- [Runbooks](docs/runbooks/README.md) deploy, rollback, incident, rotate-secret, release
+- [CHANGELOG](CHANGELOG.md), [CONTRIBUTING](CONTRIBUTING.md) and [SECURITY](SECURITY.md)
+- [Observability](docs/OBSERVABILITY.md), [Releasing](docs/RELEASING.md), [Project home page](site/index.html)
 
 ## Install a project built from this template
 
@@ -65,7 +100,7 @@ tests/                  core, cli, architecture, packaging, release-script and g
 openspec/               config.yaml, project.md, changes/, specs/
 context-lake/           optional folder: decisions, rules, templates (empty in the template)
 .claude/                settings.json, hooks/, agents/, skills/, rules/  (see docs/HARNESS.md)
-.github/                workflows/{ci,pr-gates,claude-review,release,codeql,labeler,template-sync}.yml
+.github/                workflows/{ci,pr-gates,claude-review,release,codeql,coverage-badge,labeler,template-sync}.yml
 Dockerfile compose.yaml Makefile .pre-commit-config.yaml
 ```
 
