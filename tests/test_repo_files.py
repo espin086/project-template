@@ -20,7 +20,8 @@ def test_codeowners_has_default_and_area_owners() -> None:
             pattern, *owners = line.split()
             rules[pattern] = owners
     assert rules["*"], "a default owner"
-    for area in ("/deploy/", "/.github/", "/openspec/", "/src/project_template/telemetry.py"):
+    package = next(p.name for p in (ROOT / "src").iterdir() if (p / "__init__.py").exists())
+    for area in ("/deploy/", "/.github/", "/openspec/", f"/src/{package}/telemetry.py"):
         assert rules[area], area
         assert all(o.startswith("@") for o in rules[area])
 
@@ -29,7 +30,9 @@ def test_rename_sets_the_owner(tmp_path: Path) -> None:
     (tmp_path / "scripts").mkdir()
     (tmp_path / ".github").mkdir()
     shutil.copy(ROOT / "scripts" / "rename.py", tmp_path / "scripts" / "rename.py")
-    shutil.copy(ROOT / ".github" / "CODEOWNERS", tmp_path / ".github" / "CODEOWNERS")
+    (tmp_path / ".github" / "CODEOWNERS").write_text(
+        "* @espin086\n/src/project_template/telemetry.py @espin086\n"
+    )
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     subprocess.run(["git", "add", "-A"], cwd=tmp_path, check=True)
     done = subprocess.run(

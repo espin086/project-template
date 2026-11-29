@@ -89,3 +89,20 @@ def test_runbook_commands_exist() -> None:
                 assert services & set(words), (name, cmd)
             else:
                 assert words[0] in EXTERNAL_TOOLS, (name, cmd)
+
+
+def test_quickstart_stages_and_proof_commands() -> None:
+    text = (ROOT / "QUICKSTART.md").read_text()
+    stages = re.split(r"^## (Stage \d+: .+)$", text, flags=re.M)[1:]
+    titles = stages[0::2]
+    bodies = stages[1::2]
+    assert titles == ["Stage 1: Create", "Stage 2: Run locally"]
+    for title, body in zip(titles, bodies, strict=True):
+        assert "Expected output" in body, title
+        last_block = re.findall(r"```(\w+)\n(.*?)```", body, re.S)[-1]
+        assert last_block[0] == "text" and last_block[1].strip(), title
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text()
+    assert "quickstart:" in ci
+    for command in ("python scripts/rename.py my-project", "my-project hello JJ", "/healthz"):
+        assert command in text and command in ci, command
+    assert (ROOT / "scripts" / "rename.py").exists()

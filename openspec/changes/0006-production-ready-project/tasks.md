@@ -26,7 +26,7 @@ Waves A and D need no other change. Wave B needs 0005. Wave C needs 0003 and 000
       commands exist; until then they carry the local and container paths only.
       Test: `tests/test_docs.py::test_runbooks_have_required_sections`,
       `::test_runbook_commands_exist`.
-- [ ] **A5. QUICKSTART, local stages.** Stages create and run locally, with expected output.
+- [x] **A5. QUICKSTART, local stages.** Stages create and run locally, with expected output.
       A CI job runs them in a renamed copy.
       Test: `tests/test_docs.py::test_quickstart_stages_and_proof_commands`; CI job `quickstart`.
 - [ ] **A6. CI and release hardening.** Explicit `permissions` in every workflow, pinned

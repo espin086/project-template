@@ -117,6 +117,30 @@ jobs:
           path: coverage.xml
           if-no-files-found: error
 
+  quickstart:
+    name: Quickstart stages 1 and 2
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Stage 1, create (a renamed local clone)
+        run: |
+          git clone --local "$GITHUB_WORKSPACE" "$RUNNER_TEMP/my-project"
+          cd "$RUNNER_TEMP/my-project"
+          python scripts/rename.py my-project
+          uv sync --locked --all-extras
+          test "$(uv run my-project --version)" = "$(uv run python -c 'import my_project; print(my_project.__version__)')"
+      - name: Stage 2, run locally
+        working-directory: ${{ runner.temp }}/my-project
+        run: |
+          test "$(uv run my-project hello JJ)" = "Hello, JJ."
+          uv run my-project serve --port 8000 &
+          for _ in $(seq 1 20); do curl -sf http://127.0.0.1:8000/healthz && break; sleep 1; done
+          test "$(curl -s http://127.0.0.1:8000/healthz)" = '{"status":"ok"}'
+
   spec:
     name: OpenSpec validates
     runs-on: ubuntu-latest
@@ -247,7 +271,7 @@ jobs:
   all-green:
     name: All checks passed
     if: always()
-    needs: [lint, hooks, typecheck, test, spec, lock-check, build, install-smoke, docker, security]
+    needs: [lint, hooks, typecheck, test, quickstart, spec, lock-check, build, install-smoke, docker, security]
     runs-on: ubuntu-latest
     steps:
       - name: Fail if any dependency did not succeed

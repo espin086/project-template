@@ -7,6 +7,8 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- `QUICKSTART.md` with the create and run-locally stages, each ending in a command and its expected
+  output. A `quickstart` CI job runs them in a renamed copy.
 - Runbooks in `docs/runbooks/`: index, template, deploy, rollback, incident, rotate-secret and release.
   Deploy, rollback and rotate-secret cover local and container paths until cloud deploy lands.
 - CODEOWNERS lists each area (`.github/`, `deploy/`, `openspec/`, the telemetry module). New issue forms
