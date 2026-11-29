@@ -15,6 +15,7 @@ ADAPTER_FILES = [
     SRC / "cli" / "main.py",
     SRC / "rest" / "app.py",
     SRC / "mcp_server" / "server.py",
+    SRC / "tui" / "app.py",
 ]
 PRESENT = [p for p in ADAPTER_FILES if p.exists()]
 
@@ -46,9 +47,11 @@ FORBIDDEN_ADAPTER_IMPORTS = {
     f"{PKG}.cli",
     f"{PKG}.rest",
     f"{PKG}.mcp_server",
+    f"{PKG}.tui",
     "fastapi",
     "uvicorn",
     "mcp",
+    "textual",
 }
 # Raise on purpose, with a reason in the commit. A failure is a prompt to move code into core.
 MAX_STATEMENTS = 12
@@ -92,9 +95,11 @@ def _logic_violations(source: str, label: str) -> list[str]:
 
 @pytest.mark.parametrize("path", sorted(CORE.rglob("*.py")), ids=lambda p: p.name)
 def test_core_imports_no_adapter(path: Path) -> None:
-    bad = {n for n in _imported_names(path) if n.split(".")[0] in {"fastapi", "uvicorn", "mcp"}} | {
-        n for n in _imported_names(path) if n in FORBIDDEN_ADAPTER_IMPORTS
-    }
+    bad = {
+        n
+        for n in _imported_names(path)
+        if n.split(".")[0] in {"fastapi", "uvicorn", "mcp", "textual"}
+    } | {n for n in _imported_names(path) if n in FORBIDDEN_ADAPTER_IMPORTS}
     assert not bad, f"{path.relative_to(SRC)} imports an adapter: {sorted(bad)}"
 
 
