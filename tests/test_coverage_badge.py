@@ -56,3 +56,12 @@ def test_empty_report_is_an_error(tmp_path: Path) -> None:
 )
 def test_color_thresholds(percent: int, name: str) -> None:
     assert mod.color(percent) == name
+
+
+def test_badge_workflow_clears_an_orphan_branch_with_force() -> None:
+    """On the first run the badges branch is an orphan with every file still staged, and a
+    plain ``git rm`` refuses staged files. Issue #46: the badge never published."""
+    workflow = (
+        Path(__file__).resolve().parents[1] / ".github/workflows/coverage-badge.yml"
+    ).read_text()
+    assert "git rm -r --force --quiet --ignore-unmatch ." in workflow
