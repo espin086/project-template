@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="project-template: one tested Python library, with a CLI, an HTTP API and an MCP server on top" width="100%">
+  <img src="docs/assets/banner.svg" alt="project-template: one tested Python library, with a CLI, an HTTP API, an MCP server and a terminal UI on top" width="100%">
 </p>
 
-A Python template that gives a new project a CLI, an HTTP API and an MCP server over one tested library, with spec-driven changes, CI, a release pipeline and optional OpenTelemetry tracing already wired.
+A Python template that gives a new project a CLI, an HTTP API, an MCP server and a terminal UI over one tested library, with spec-driven changes, CI, a release pipeline and optional OpenTelemetry tracing already wired.
 
 [![CI](https://github.com/espin086/project-template/actions/workflows/ci.yml/badge.svg)](https://github.com/espin086/project-template/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fespin086%2Fproject-template%2Fbadges%2Fcoverage.json)](https://github.com/espin086/project-template/actions/workflows/ci.yml)
@@ -23,6 +23,7 @@ make check                                      # ruff, mypy, pytest, openspec v
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-000000?logo=modelcontextprotocol&logoColor=white)
 ![Typer](https://img.shields.io/badge/Typer-000000?logo=typer&logoColor=white)
+![Textual](https://img.shields.io/badge/Textual-3F4FD9)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 ![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-425CC7?logo=opentelemetry&logoColor=white)
 ![Ruff](https://img.shields.io/badge/Ruff-D7FF64?logo=ruff&logoColor=black)
@@ -47,6 +48,27 @@ Each row has a command that proves it, run from a checkout after `make install`.
 
 Cloud deploy buttons arrive with changes 0003 and 0004. Until then the template runs locally and
 as a container image.
+
+## Terminal UI
+
+`uv run project-template tui` opens a full-screen app over the same public functions the CLI,
+the HTTP API and the MCP server call. Add `--light` for the light theme.
+
+![The terminal UI in the dark theme](docs/assets/tui-dark.svg)
+
+| Key | Does |
+|---|---|
+| Enter | Greet the name in the field |
+| Ctrl+L | Clear the field and the result |
+| Ctrl+T | Switch between the dark and light theme |
+| F1 | Show the key list |
+| Ctrl+Q | Quit |
+
+Every project made from the template starts with the same two themes, `house-dark` and
+`house-light`. The colors are declared once, in `src/project_template/tui/theme.py`, and a test
+holds each text color to a 4.5 to 1 contrast ratio. To rebrand, change the hex values in that
+file. The color table, the layout rules and the practices for adding a screen are in
+[docs/TUI.md](docs/TUI.md).
 
 ## Read next
 
@@ -77,7 +99,8 @@ the PyPI, Homebrew and registry rows work once that project's release pipeline i
 
 Homebrew needs a tap: see the tap setup in `docs/RELEASING.md`. The MCP server is set up for
 Claude Code and Codex in `docs/MCP.md`. `project-template serve` binds `127.0.0.1:8000`;
-in a container pass `serve --host 0.0.0.0` and publish the port.
+in a container pass `serve --host 0.0.0.0` and publish the port. `project-template tui` needs an
+interactive terminal; see `docs/TUI.md`.
 
 ## Shared context
 
@@ -102,8 +125,8 @@ that still has the old submodule.
 ## Layout
 
 ```
-src/project_template/   core/ (pure logic)  cli/ rest/ mcp_server/ (thin adapters)  __about__.py (version)
-tests/                  core, cli, architecture, packaging, release-script and gate contracts
+src/project_template/   core/ (pure logic)  cli/ rest/ mcp_server/ tui/ (thin adapters)  __about__.py (version)
+tests/                  core, cli, rest, mcp_server, tui, architecture, packaging, release-script and gate contracts
 openspec/               config.yaml, project.md, changes/, specs/
 context-lake/           optional folder: decisions, rules, templates (empty in the template)
 .claude/                settings.json, hooks/, agents/, skills/, rules/  (see docs/HARNESS.md)
@@ -116,5 +139,7 @@ Dockerfile compose.yaml Makefile .pre-commit-config.yaml
 - `CONTRIBUTING.md` the loop from idea to merged PR
 - `docs/RELEASING.md` release flow, one-time setup and the Homebrew tap
 - `docs/MCP.md` the MCP server for Claude Code and Codex
+- `docs/TUI.md` the terminal UI: standard colors, look and feel, practices
+- `docs/OBSERVABILITY.md` the spans and metrics each surface emits
 - `docs/HARNESS.md` what each hook, agent, skill and rule does and why it is small
 - `SECURITY.md` what every PR is checked for

@@ -50,6 +50,21 @@ Expected output of `curl`:
 {"status":"ok"}
 ```
 
+Then open the terminal UI. It needs an interactive terminal:
+
+```bash
+uv run my-project tui
+```
+
+Type `JJ` and press Enter. Expected in the Result card:
+
+```text
+Hello, JJ.
+```
+
+Ctrl+T switches between the dark and light theme, F1 lists the keys and Ctrl+Q quits. The colors
+and the practices behind the screen are in [docs/TUI.md](docs/TUI.md).
+
 ## Stage 3: See a trace
 
 Needs Docker for the local Grafana stack, and the `otel` extra (already installed by the
