@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling>=1.27"]
+requires = ["hatchling>=1.33.0"]
 build-backend = "hatchling.build"
 
 [project]
@@ -28,11 +28,11 @@ dependencies = [
 
 [project.optional-dependencies]
 api = [
-  "fastapi>=0.115",
-  "uvicorn>=0.30",
+  "fastapi>=0.165.0",
+  "uvicorn>=0.54.0",
 ]
 mcp = [
-  "mcp>=2.0",
+  "mcp>=2.3.0",
 ]
 all = [
   "project-template[api,mcp]",
@@ -40,15 +40,15 @@ all = [
 
 [dependency-groups]
 dev = [
-  "hatchling>=1.27",
-  "httpx2>=2.0",
-  "pytest>=9.1.1",
+  "hatchling>=1.33.0",
+  "httpx2>=2.16.2",
+  "pytest>=9.2.0",
   "pytest-cov>=7.1.0",
-  "ruff>=0.16.9",
-  "mypy>=2.3.1",
+  "ruff>=0.17.6",
+  "mypy>=2.4.1",
   "pip-audit>=2.10.1",
-  "pre-commit>=4.6.2",
-  "twine>=6.1",
+  "pre-commit>=4.7.0",
+  "twine>=7.0.0",
 ]
 
 [project.scripts]
