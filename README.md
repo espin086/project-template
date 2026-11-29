@@ -60,13 +60,19 @@ Replace `project-template` with the project's name. The adapters are optional ex
 for `serve` (FastAPI and uvicorn), `mcp` for `mcp` (the MCP server), `all` for both. Without
 an extra the command exits 3 and prints the install line.
 
-| Path | Command | Adapters |
+| Path | Command | Works |
 |---|---|---|
-| uv tool | `uv tool install "project-template[all]"` | `[api]`, `[mcp]` or `[all]` |
-| uvx, no install | `uvx --from "project-template[mcp]" project-template mcp` | name the extra in `--from` |
-| pip | `pip install "project-template[all]"` | `[api]`, `[mcp]` or `[all]` |
-| Homebrew | `brew install espin086/tap/project-template` | all included |
-| Docker | `docker run --rm espin086/project-template --version` | all included |
+| uv tool, from GitHub | `uv tool install "project-template[all] @ git+https://github.com/espin086/project-template"` | now |
+| uvx, no install | `uvx --from "project-template[mcp] @ git+https://github.com/espin086/project-template" project-template mcp` | now |
+| pip, from GitHub | `pip install "project-template[all] @ git+https://github.com/espin086/project-template"` | now |
+| Docker, built locally | `docker build -t project-template . && docker run --rm project-template --version` | now |
+| uv tool or pip, from PyPI | `uv tool install "project-template[all]"` | after your project's first PyPI release |
+| Homebrew | `brew install espin086/tap/project-template` | after a release with `BREW_TAP` set |
+| Docker, from a registry | `docker run --rm espin086/project-template --version` | after a release with registry secrets set |
+
+The name `project-template` on PyPI belongs to another project, so this template itself is
+installed from GitHub. A project made from it gets its own name from `scripts/rename.py`, and
+the PyPI, Homebrew and registry rows work once that project's release pipeline is set up.
 
 Homebrew needs a tap: see the tap setup in `docs/RELEASING.md`. The MCP server is set up for
 Claude Code and Codex in `docs/MCP.md`. `project-template serve` binds `127.0.0.1:8000`;

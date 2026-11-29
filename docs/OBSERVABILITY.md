@@ -44,7 +44,7 @@ Stop the stack with `docker compose --profile observability down`.
 ## Configuration
 
 Standard OpenTelemetry variables. Install the extra first: `uv sync --extra otel` (or
-`pip install "project-template[otel]"`).
+`pip install "project-template[otel] @ git+https://github.com/espin086/project-template"`).
 
 | Variable | Effect |
 |---|---|

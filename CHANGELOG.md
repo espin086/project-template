@@ -124,6 +124,10 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 - Connect the private AISL context lake as a pinned submodule, link the CLI/FastAPI
   review package, and keep automated review checkout independent of lake credentials.
 
+### Fixed
+
+- Install commands use the GitHub source; the PyPI name `project-template` belongs to another project.
+
 ## [0.1.0] - 2026-09-12
 
 ### Added
