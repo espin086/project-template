@@ -7,6 +7,10 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+### Fixed
+
+- The coverage badge publishes on its first run: the job clears the new `badges` branch with `git rm --force`.
+
 ## [0.2.0] - 2026-11-29
 
 - `scorecard.yml` (OpenSSF Scorecard) runs weekly and on `main` once the repository is public. The README
