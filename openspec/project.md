@@ -12,7 +12,7 @@ on GitHub, then `python scripts/rename.py <name>`.
 | Design decisions, rules, templates (shared across projects) | `context-lake/` (optional folder, empty in the template) |
 | Specs and changes for this repo | `openspec/` |
 | Agent harness (hooks, agents, skills, rules) | `AGENTS.md`, linked `.agents/` skills/rules, Claude-specific runtime in `.claude/` |
-| Package | `src/project_template/` (`core/` pure, `cli/` adapter) |
+| Package | `src/project_template/` (`core/` pure; `cli/`, `rest/`, `mcp_server/` and `tui/` adapters) |
 | Gates | `.github/workflows/{ci,pr-gates,claude-review,codeql}.yml` |
 | Release | `.github/workflows/release.yml`, `docs/RELEASING.md` |
 | Settings, doctor, secrets (planned) | `src/<pkg>/{settings,config,doctor}.py`, `secrets/` — change 0003 |

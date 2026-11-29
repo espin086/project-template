@@ -65,6 +65,7 @@ TOOLING = {
     "FastAPI": ("pyproject.toml", "fastapi"),
     "MCP": ("pyproject.toml", '"mcp>='),
     "Typer": ("pyproject.toml", "typer"),
+    "Textual": ("pyproject.toml", '"textual>='),
     "Docker": ("Dockerfile", "FROM"),
     "OpenTelemetry": ("pyproject.toml", "opentelemetry-api"),
     "Ruff": ("pyproject.toml", "[tool.ruff]"),

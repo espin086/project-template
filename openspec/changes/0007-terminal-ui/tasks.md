@@ -24,5 +24,5 @@ proves it.
 - [x] **6. Telemetry.** `tui.greet` span; `tui.action` allowlisted.
       Test: `tests/tui/test_app.py::test_a_greeting_is_one_tui_span_without_the_name`.
 - [x] **7. Docs.** `docs/TUI.md`, README row and extras text, `docs/OBSERVABILITY.md`,
-      `AGENTS.md`, `.claude/rules/layering.md`, `CHANGELOG.md`.
+      `QUICKSTART.md` stage 2, the banner, `AGENTS.md`, `.claude/rules/layering.md`, `CHANGELOG.md`.
       Test: `tests/test_docs.py`, `tests/test_readme.py`, `tests/test_check_md_links.py`.
