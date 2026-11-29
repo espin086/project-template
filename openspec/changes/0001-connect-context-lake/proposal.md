@@ -1,3 +1,9 @@
+---
+change: 0001-connect-context-lake
+status: superseded
+superseded_by: 0005-one-template-every-surface
+---
+
 # Connect the private context lake
 
 ## Outcome

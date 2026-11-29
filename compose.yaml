@@ -1,6 +1,16 @@
 # Local run of the image. `docker compose run --rm app hello JJ`
+# HTTP adapter: `docker compose up api`, then `curl http://127.0.0.1:8000/healthz`
 services:
   app:
     build: .
-    image: aisolutionslab/project-template:local
+    image: espin086/project-template:local
     command: ["--help"]
+
+  api:
+    build: .
+    image: espin086/project-template:local
+    # The container must bind all interfaces for the port mapping to reach it; the host side
+    # of the mapping stays on loopback.
+    command: ["serve", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "127.0.0.1:8000:8000"

@@ -45,6 +45,8 @@ def run(
     title: str = "feat: x",
     labels: str = "",
     author: str = "someone",
+    body: str = "Closes #1",
+    linked: str = "",
 ) -> tuple[int, str]:
     env = {
         **os.environ,
@@ -52,7 +54,9 @@ def run(
         "HEAD_SHA": head,
         "PR_TITLE": title,
         "PR_LABELS": labels,
+        "PR_BODY": body,
         "PR_AUTHOR": author,
+        "LINKED_ISSUES": linked,
     }
     p = subprocess.run(
         [sys.executable, str(repo / ".github/scripts/check_pr_gates.py")],
@@ -146,3 +150,58 @@ def test_human_named_like_a_bot_prefix_is_not_exempt(repo: Path) -> None:
     code, out = run(repo, base, head, title="deps: bump x", author="botanist")
     assert code == 1
     assert "openspec gate" in out and "title gate" in out
+
+
+def _docs_change(repo: Path) -> tuple[str, str]:
+    base = git(repo, "rev-parse", "HEAD")
+    (repo / "docs.md").write_text("hi\n")
+    return base, commit(repo)
+
+
+def test_gate5_fails_without_closing_issue(repo: Path) -> None:
+    base, head = _docs_change(repo)
+    for body in ("", "Refs #12", "Part of #12", "#12", "tidy up"):
+        code, out = run(repo, base, head, title="docs: x", body=body)
+        assert code == 1, body
+        assert "issue gate" in out and "gh issue create" in out
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "Closes #12",
+        "fixes #3",
+        "Resolves: #40",
+        "Closes org/repo#8",
+        "Fixes https://github.com/org/repo/issues/9",
+    ],
+)
+def test_gate5_accepts_a_closing_keyword(repo: Path, body: str) -> None:
+    base, head = _docs_change(repo)
+    code, out = run(repo, base, head, title="docs: x", body=body)
+    assert code == 0, out
+
+
+def test_gate5_exempts_dependabot(repo: Path) -> None:
+    base, head = _docs_change(repo)
+    code, out = run(repo, base, head, title="docs: x", body="", author="dependabot[bot]")
+    assert code == 0, out
+    labelled = run(
+        repo, base, head, title="docs: x", body="", labels="skip-openspec,skip-changelog"
+    )
+    assert labelled[0] == 1 and "issue gate" in labelled[1]
+
+
+def test_gate5_passes_for_plan_sub_issue(repo: Path) -> None:
+    base, head = _docs_change(repo)
+    body = "Closes #31\n\nRefs #30"
+    code, out = run(repo, base, head, title="spec(0005): plan", body=body)
+    assert code == 0, out
+
+
+def test_gate5_trusts_githubs_count_over_the_body(repo: Path) -> None:
+    base, head = _docs_change(repo)
+    sidebar = run(repo, base, head, title="docs: x", body="no keyword", linked="1")
+    assert sidebar[0] == 0, sidebar[1]
+    missing = run(repo, base, head, title="docs: x", body="Closes #99999", linked="0")
+    assert missing[0] == 1 and "issue gate" in missing[1]

@@ -1,6 +1,6 @@
 ---
 name: review-pr
-description: Review a PR or the current diff against its OpenSpec change and the context-lake rules. Used by the reviewer agent locally and by claude-review.yml in CI.
+description: Review a PR or the current diff against its OpenSpec change and the context-lake rules when the project has any. Used by the reviewer agent locally and by claude-review.yml in CI.
 arguments: [pr]
 allowed-tools: Read, Grep, Glob, Bash(gh pr:*), Bash(git diff:*), Bash(git log:*)
 ---
@@ -15,7 +15,7 @@ use the standard PR template. An active change folder alone is insufficient auth
 2. Spec: find the change the PR body links under `openspec/changes/`. Read `proposal.md`,
    `tasks.md`, `specs/`. Map every behaviour change to a scenario and every scenario to a
    test. Unmapped = finding.
-3. Lake: `context-lake/README.md`, then only the pages relevant to touched modules. Any diff
+3. Lake, when `context-lake/README.md` exists: that index, then only the pages relevant to touched modules. Any diff
    that contradicts a lake decision = finding with the page path.
 4. Correctness pass over the diff: `references/checklist.md`.
 5. Hygiene: CHANGELOG line present; version bump has a section; layering intact.

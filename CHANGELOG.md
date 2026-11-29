@@ -7,6 +7,67 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- One template for every surface (change 0005): public Python API at the package root, optional
+  HTTP (`serve`) and MCP (`mcp`) adapters, Homebrew formula from a release, and a rename script
+  that covers all of them. See the entries below for each piece.
+- `AGENTS.md` and the layering rule name the three adapters (`cli/`, `rest/`, `mcp_server/`) and the
+  thinness limits; the architecture test forbids `core/` from importing any of them.
+- `scripts/rename.py` also renames the formula class (`ProjectTemplate`), and a test renames a
+  temporary copy and runs that copy's own tests. The new names covered: extras, console script,
+  image, formula class and MCP server name.
+- README lists every install path (uv tool, uvx, pip, Homebrew, Docker) and each adapter extra;
+  `docs/RELEASING.md` documents the Homebrew tap setup (`BREW_TAP`, `BREW_TAP_TOKEN`).
+- Release workflow: a `publish-brew` job renders the formula and opens a pull request on the Homebrew
+  tap. It runs only for public PyPI releases when the repository variable `BREW_TAP` is set,
+  authenticates with the `BREW_TAP_TOKEN` secret, and never pushes to the tap's default branch.
+- `scripts/brew_formula.py` renders a Homebrew formula for a release: a virtualenv in `libexec`,
+  hash-pinned wheels from `uv export`, then the project's sdist. Pure render plus a thin
+  `main`, tested against a committed known-answer formula.
+- `docs/MCP.md`: how to run the MCP server and register it with Claude Code and Codex using `uvx`.
+- `project-template mcp` runs the MCP server over stdio: stdout carries protocol messages only,
+  logs go to stderr. Without the `mcp` extra it exits 3 and prints the uv and pip install lines.
+- MCP adapter (extra `mcp`, SDK `mcp>=2.0`): `project_template.mcp_server.server.build_server()` exposes
+  one tool per public callable, named after the function with the docstring's first line as its
+  description. A `ValueError` becomes a tool error carrying its message.
+- `compose.yaml` gains an `api` service that runs `serve --host 0.0.0.0` inside the container and
+  publishes port 8000 on the host's loopback only (`docker compose up api`).
+- `project-template serve [--host 127.0.0.1] [--port 8000]` runs the HTTP adapter with uvicorn,
+  bound to loopback by default. Without the `api` extra it exits 3 and prints the uv and pip
+  install lines.
+- HTTP adapter (extra `api`): `project_template.rest.app.create_app()` serves `GET /healthz`,
+  `GET /version` and `POST /hello`. A `ValueError` is a 422 with its message, any other
+  error a 500 with no traceback. Importing the module creates no app and opens no socket.
+- The package root is the public Python API: `from project_template import greet, __version__`.
+  `__all__` is pinned by a snapshot test, importing loads no adapter, and a typed consumer
+  script passes `mypy --strict`.
+- The image installs from the lock: a multi-stage Dockerfile runs `uv sync --locked --no-dev
+  --no-editable --all-extras` into a virtualenv and copies it into a non-root runtime stage. No
+  `pip install` remains in the image build.
+- CI `install-smoke` job builds the wheel, installs it with `uv tool install` in a clean home and
+  runs `project-template --version`.
+- `uv.lock` is committed. `make install` runs `uv sync --locked --all-extras`, `make build` runs
+  `uv build`, `make audit` audits the exported lock, and CI checks `uv lock --check`, installs
+  from the lock and builds with uv. The release build uses uv too.
+- Packaging: SPDX `license = "MIT"` with `license-files` (PEP 639), dev tools in
+  `[dependency-groups]` (PEP 735) so no `dev` extra is published, and extras `api`, `mcp` and
+  `all` for the planned adapters. `hatchling>=1.27`.
+- A test builds the wheel and sdist with files in `context-lake/` and proves none ship;
+  `hatchling` joins the dev tools so the build runs offline.
+- Harness treats an empty `context-lake/` as normal: the session hook reports it once,
+  `lake-lookup.sh` stays silent, and rules, skills, agents and docs no longer tell anyone to
+  initialize or bump a submodule.
+- A `no-lake-gitlink` pre-commit hook refuses a commit that records a submodule at
+  `context-lake/` and prints the commands that fix it.
+- Remove the `context-lake` submodule. The folder stays, tracked only as an empty
+  `context-lake/.gitkeep`, so a clone needs no credentials. See `docs/MIGRATING.md` for the steps a downstream project runs.
+- The template names its real owner: repository URLs, the Docker image namespace
+  (`espin086/project-template`), docs and site no longer name the former organization, and
+  the package authors carry no email address.
+- Every pull request closes a GitHub issue: PR gate 5 checks `closingIssuesReferences`
+  (Dependabot exempt, no label bypass), and a `pr-issue-link` hook stops Claude Code and Codex
+  from opening a PR with no closing keyword. Ported from the archived personal template.
+- PR template, `AGENTS.md` and `CONTRIBUTING.md` say every PR closes an issue (`Closes #N`), not
+  only the last one of a feature.
 - Plan settings registry, `doctor`, secrets checks (change 0003) and project-agnostic, secure
   GCP/AWS deployment (change 0004); add the cloud-deploy and settings-and-doctor rules;
   pin `context-lake` to change 0010, which records the sobres and template decisions as ADRs.

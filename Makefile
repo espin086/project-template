@@ -2,25 +2,25 @@
 .PHONY: install lint typecheck test build docker audit openspec check
 
 install:
-	uv venv --allow-existing && uv pip install -e ".[dev]" build twine && pre-commit install
+	uv sync --locked --all-extras && uv run pre-commit install
 
 lint:
-	ruff check . && ruff format --check .
+	uv run ruff check . && uv run ruff format --check .
 
 typecheck:
-	mypy
+	uv run mypy
 
 test:
-	pytest -m "not network" --cov --cov-report=term-missing --cov-fail-under=85
+	uv run pytest -m "not network" --cov --cov-report=term-missing --cov-fail-under=85
 
 build:
-	python -m build && twine check --strict dist/*
+	uv build && uv run twine check --strict dist/*
 
 docker:
-	docker build -t aisolutionslab/project-template:local . && docker run --rm aisolutionslab/project-template:local --version
+	docker build -t espin086/project-template:local . && docker run --rm espin086/project-template:local --version
 
 audit:
-	pip freeze --exclude-editable > requirements-audit.txt && pip-audit --strict -r requirements-audit.txt
+	uv export --locked --no-dev --all-extras --no-emit-project --no-hashes -o requirements-audit.txt && uv run pip-audit --strict --disable-pip --no-deps -r requirements-audit.txt
 
 openspec:
 	openspec validate --all

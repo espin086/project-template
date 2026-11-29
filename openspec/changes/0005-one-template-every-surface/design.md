@@ -154,9 +154,10 @@ has behavior this one lacks. The known cases, from the commit history of both:
 Task A1 commits the full table (file, which side wins, reason) to this folder as
 `unification.md` before anything is ported, so the review happens on the table.
 
-The personal copy's open issue #9 (Looping agent: ship the unattended issue-to-merged
-automation to every downstream repo) is re-opened here by hand before archiving, because an
-issue cannot be transferred from a user account to an organization.
+The personal copy's open issue (Looping agent: ship the unattended issue-to-merged
+automation to every downstream repo) was transferred here as #38 on 2026-11-28, and the
+personal copy was archived the same day at the maintainer's request. Porting (A1 to A3)
+reads the archived repository.
 
 ## D9. Ownership
 

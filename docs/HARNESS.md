@@ -2,7 +2,7 @@
 
 Goal: an agent working in this repo gets the right context at the right moment and cannot
 make the expensive mistakes, while the always-loaded text stays small. Agent, skill and
-`CLAUDE.md` text total under 200 lines. Detail lives in `context-lake/` and is read on demand.
+`CLAUDE.md` text total under 200 lines. Detail lives in `docs/` and the optional `context-lake/`, read on demand.
 
 ## Always loaded (small)
 
@@ -15,8 +15,8 @@ make the expensive mistakes, while the always-loaded text stays small. Agent, sk
 
 | Event | Script | Does |
 |---|---|---|
-| SessionStart | `session-context.sh` | Branch, active OpenSpec changes, lake index path. Three lines. |
-| UserPromptSubmit | `lake-lookup.sh` | Greps lake for prompt words, injects up to six page paths. No bodies. |
+| SessionStart | `session-context.sh` | Branch, active OpenSpec changes, lake state. Three lines. |
+| UserPromptSubmit | `lake-lookup.sh` | Greps the lake for prompt words, injects up to six page paths. Silent on an empty lake. |
 | PreToolUse Edit/Write/Bash | `guard-main-branch.sh` | Blocks edits and commits on `main` (exit 2). |
 | PreToolUse Edit/Write | `openspec-gate.sh` | Reminds when a major path is edited with no active change. |
 | Stop | `stop-checklist.sh` | Reminds about CHANGELOG and tasks.md if `src/` changed. |
@@ -29,7 +29,7 @@ creating releases, merging PRs, and reading `.env*`, key files, `~/.ssh`, `~/.aw
 | Agent | Tools | Job |
 |---|---|---|
 | `implementer` | rw | One task from `tasks.md`, test first, inside layering. |
-| `reviewer` | read-only | Diff vs spec vs lake. `VERDICT:` + `path:line` findings. |
+| `reviewer` | read-only | Diff vs spec vs lake (when it has pages). `VERDICT:` + `path:line` findings. |
 | `security-reviewer` | read-only | OWASP, secrets, subprocess, deps, Dockerfile, workflow perms. |
 | `spec-author` | rw | Issue or plan to a validated OpenSpec change. |
 | `release-manager` | rw | Version bump + CHANGELOG section + release PR. Never publishes. |
@@ -52,5 +52,5 @@ org-wide.
 
 ## Growing it
 
-Add a rule only when a mistake has happened twice. Put facts in the lake, procedures in
+Add a rule only when a mistake has happened twice. Put facts in `docs/` or the lake, procedures in
 skills, guard rails in hooks. If `CLAUDE.md` passes 80 lines, move something out.

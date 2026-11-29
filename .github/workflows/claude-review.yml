@@ -99,7 +99,7 @@ jobs:
             Follow .claude/skills/review-pr/SKILL.md exactly. In short:
             1. Read the PR body and find the OpenSpec change it names under openspec/changes/. If a major path changed and no change is named, say so.
             2. Read that change's proposal.md, tasks.md and specs/. Compare the diff (git diff origin/${{ github.base_ref }}...HEAD) against it: every new behaviour must map to a scenario, every scenario to a test.
-            3. This workflow does not fetch the private context lake. Read docs/CONTEXT-LAKE.md and local specs; do not initialize submodules or fetch private context. Report lake conformance as unavailable, not PASS, when its files are absent. Never quote private lake content in review comments.
+            3. Read context-lake/README.md only when it exists in this checkout (see docs/CONTEXT-LAKE.md); an empty context-lake/ is normal. Use local specs and do not fetch external context. Report lake conformance as unavailable, not PASS, when no lake pages exist. Never quote lake content that looks private in review comments.
             4. Check CHANGELOG.md was updated for user-visible changes and the version, if bumped, has a section.
             5. Post ONE review comment with `gh pr comment`: a short verdict line (PASS / WARN / BLOCK), then findings as `path:line: severity: problem. fix.` Skip praise. Under 40 lines.
           claude_args: '--allowedTools "Bash(gh pr comment:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(git diff:*),Bash(git log:*),Read,Grep,Glob" --max-turns 30'
@@ -135,5 +135,5 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          prompt: "Handle the requested task using local docs and specs. Do not fetch private context or initialize submodules; see docs/CONTEXT-LAKE.md. Report lake conformance as unavailable when its files are absent."
+          prompt: "Handle the requested task using local docs and specs. Do not fetch external context; see docs/CONTEXT-LAKE.md. Report lake conformance as unavailable when no lake pages exist."
           claude_args: "--max-turns 60"
