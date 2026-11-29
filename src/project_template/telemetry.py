@@ -25,6 +25,7 @@ ALLOWED_ATTRIBUTES = frozenset(
     {
         "cli.command",
         "mcp.tool",
+        "tui.action",
         "http.method",
         "http.request.method",
         "http.route",

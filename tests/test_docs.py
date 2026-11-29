@@ -43,7 +43,7 @@ def test_readme_lists_every_install_path() -> None:
         f"docker run --rm espin086/{name}",
     ):
         assert command in readme, command
-    for extra in ("`api`", "`mcp`", "`all`"):
+    for extra in ("`api`", "`mcp`", "`tui`", "`all`"):
         assert extra in readme
     releasing = (ROOT / "docs" / "RELEASING.md").read_text()
     assert "BREW_TAP_TOKEN" in releasing

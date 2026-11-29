@@ -61,7 +61,7 @@ def test_no_old_names_remain_outside_history(renamed: Path) -> None:
     assert not (renamed / "src" / "project_template").exists()
     pyproject = (renamed / "pyproject.toml").read_text()
     assert 'acme-tool = "acme_tool.cli.main:app"' in pyproject
-    assert '"acme-tool[api,mcp,otel]"' in pyproject
+    assert '"acme-tool[api,mcp,otel,tui]"' in pyproject
     server = (renamed / "src/acme_tool/mcp_server/server.py").read_text()
     assert 'MCPServer("acme-tool"' in server
 

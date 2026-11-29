@@ -63,3 +63,27 @@ def test_mcp_without_extra_exits_3_with_install_line(monkeypatch: pytest.MonkeyP
     assert result.exit_code == 3
     assert 'uv tool install "project-template[mcp]"' in result.output
     assert 'pip install "project-template[mcp]"' in result.output
+
+
+def test_tui_without_extra_exits_3_with_install_line(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Scenario: The extra is missing."""
+    monkeypatch.setitem(sys.modules, "project_template.tui.app", None)
+    result = runner.invoke(app, ["tui"])
+    assert result.exit_code == 3
+    assert 'uv tool install "project-template[tui]"' in result.output
+    assert 'pip install "project-template[tui]"' in result.output
+
+
+@pytest.mark.parametrize(("args", "light"), [(["tui"], False), (["tui", "--light"], True)])
+def test_tui_builds_the_app_in_the_chosen_theme_and_runs_it(
+    monkeypatch: pytest.MonkeyPatch, args: list[str], light: bool
+) -> None:
+    """Scenario: The command opens the app."""
+    from project_template.tui import app as screen
+    from project_template.tui.theme import DARK, LIGHT
+
+    started: list[str] = []
+    monkeypatch.setattr(screen.TuiApp, "run", lambda self: started.append(self.theme))
+    result = runner.invoke(app, args)
+    assert result.exit_code == 0
+    assert started == [LIGHT if light else DARK]

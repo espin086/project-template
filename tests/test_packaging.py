@@ -75,6 +75,7 @@ def test_lake_files_are_not_in_wheel_or_sdist(tmp_path: Path) -> None:
         with tarfile.open(sdist) as t:
             names += t.getnames()
     assert any(n.endswith("cli/main.py") for n in names), "build produced no package files"
+    assert any(n.endswith("tui/app.tcss") for n in names), "the terminal UI stylesheet is missing"
     assert not [n for n in names if "context-lake" in n or n.endswith("storage.md")]
 
 
@@ -113,10 +114,10 @@ def test_dev_tools_are_a_dependency_group_not_an_extra(wheel_metadata: str) -> N
     assert "Provides-Extra: dev" not in wheel_metadata
 
 
-def test_extras_are_api_mcp_all(wheel_metadata: str) -> None:
+def test_extras_are_api_mcp_tui_all(wheel_metadata: str) -> None:
     extras = re.findall(r"^Provides-Extra: (.+)$", wheel_metadata, re.M)
-    assert sorted(extras) == ["all", "api", "mcp", "otel"]
-    for dep in ("fastapi", "uvicorn", "mcp"):
+    assert sorted(extras) == ["all", "api", "mcp", "otel", "tui"]
+    for dep in ("fastapi", "uvicorn", "mcp", "textual"):
         assert re.search(rf"^Requires-Dist: {dep}>=[^;]+; extra == 'all'$", wheel_metadata, re.M)
 
 

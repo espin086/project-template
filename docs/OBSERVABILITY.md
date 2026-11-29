@@ -33,9 +33,10 @@ Stop the stack with `docker compose --profile observability down`.
 | CLI | `cli.hello` | one per command; `serve` and `mcp` are traced per request and per tool call instead |
 | HTTP | `http.<METHOD> <route>` | an incoming `traceparent` header is continued |
 | MCP | `mcp.<tool>` | tool arguments are not recorded |
+| Terminal UI | `tui.<action>` | one per action; what the user typed is not recorded |
 
 - Metrics: a counter `project_template.requests` and a histogram `project_template.duration`,
-  labeled `surface` (`cli`, `http`, `mcp`) and `outcome` (`ok`, `error`).
+  labeled `surface` (`cli`, `http`, `mcp`, `tui`) and `outcome` (`ok`, `error`).
 - Logs: each record gets `trace_id` and `span_id` (empty outside a span). Add them to your log
   format to jump from a log line to its trace.
 - An exception sets the span to ERROR and is recorded once. For `ValueError`, `TypeError`,

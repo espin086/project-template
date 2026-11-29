@@ -34,6 +34,9 @@ api = [
 mcp = [
   "mcp>=2.0",
 ]
+tui = [
+  "textual>=8.2",
+]
 otel = [
   "opentelemetry-api>=1.45",
   "opentelemetry-sdk>=1.45",
@@ -41,7 +44,7 @@ otel = [
   "opentelemetry-instrumentation-fastapi>=0.66b0",
 ]
 all = [
-  "project-template[api,mcp,otel]",
+  "project-template[api,mcp,otel,tui]",
 ]
 
 [dependency-groups]
