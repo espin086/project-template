@@ -7,6 +7,10 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- Pre-commit now also checks shell (`shellcheck`), the lock file, workflows and issue forms
+  (`check-jsonschema`), changed OpenSpec folders, relative Markdown links and Terraform under
+  `deploy/`. Hooks are pinned; `mypy` and `tflint` run at push. `make hooks` runs every stage and CI
+  runs the same two stages with `--all-files`.
 - Ruff is the only formatter (`ruff format` plus Ruff's import rule, line length 100). The Black and
   isort instructions are gone from `AGENTS.md`, `CONTRIBUTING.md` and the pull request template.
 - One template for every surface (change 0005): public Python API at the package root, optional

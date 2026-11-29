@@ -1,7 +1,10 @@
-# Local parity with CI. Install once: pip install pre-commit && pre-commit install
+# Local parity with CI. Install once: make install (commit and push hooks).
+# `make hooks` runs every stage, and CI runs the same two stages with --all-files.
+# Fast hooks run at commit. Slow ones (mypy, tflint) are marked pre-push.
+default_stages: [pre-commit]
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: v6.0.0
     hooks:
       - id: check-added-large-files
       - id: check-merge-conflict
@@ -18,9 +21,9 @@ repos:
         args: [--branch, main]
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.8.4
+    rev: v0.17.6
     hooks:
-      - id: ruff
+      - id: ruff-check
         args: [--fix]
       - id: ruff-format
 
@@ -39,15 +42,35 @@ repos:
     hooks:
       - id: gitleaks
 
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.14.1
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1
     hooks:
-      - id: mypy
-        files: ^src/project_template/
-        additional_dependencies:
-          - typer>=0.12
-          - rich>=13.7
-          - pydantic>=2.7
+      - id: shellcheck
+        args: [--severity=warning]
+        files: ^(scripts|\.claude/hooks)/
+
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 0.13.10
+    hooks:
+      - id: uv-lock
+        name: uv lock --check
+        args: [--check]
+        files: ^(pyproject\.toml|uv\.lock)$
+
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.40.0
+    hooks:
+      - id: check-github-workflows
+      - id: check-github-issue-forms
+
+  - repo: https://github.com/antonbabenko/pre-commit-terraform
+    rev: v1.109.5
+    hooks:
+      - id: terraform_fmt
+        files: ^deploy/
+      - id: terraform_tflint
+        files: ^deploy/
+        stages: [pre-push]
 
   - repo: local
     hooks:
@@ -58,3 +81,21 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+      - id: mypy
+        name: mypy (project environment)
+        entry: uv run mypy
+        language: system
+        pass_filenames: false
+        files: ^(src/project_template/|pyproject\.toml$)
+        stages: [pre-push]
+      - id: openspec-validate
+        name: openspec validate (changed change folders)
+        entry: bash scripts/openspec_validate_changed.sh
+        language: system
+        files: ^openspec/changes/
+      - id: markdown-relative-links
+        name: markdown relative links
+        entry: python3 scripts/check_md_links.py
+        language: system
+        types: [markdown]
+        exclude: ^(context-lake|openspec|templates|site)/

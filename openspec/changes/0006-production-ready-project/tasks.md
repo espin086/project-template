@@ -13,7 +13,7 @@ Waves A and D need no other change. Wave B needs 0005. Wave C needs 0003 and 000
       template and `.claude/rules`. Reformat in one commit with no other change and add its
       hash to `.git-blame-ignore-revs`.
       Test: `tests/test_hooks.py::test_one_formatter_named_everywhere`; CI format check.
-- [ ] **A2. Pre-commit set.** Add the hooks in design D4, pin each, move slow hooks to
+- [x] **A2. Pre-commit set.** Add the hooks in design D4, pin each, move slow hooks to
       `pre-push`, add `make hooks`, run `pre-commit run --all-files` in CI.
       Test: `tests/test_hooks.py::test_hook_inventory_matches_design`,
       `::test_every_hook_is_pinned`, `::test_slow_hooks_run_at_push`.

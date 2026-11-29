@@ -1,8 +1,12 @@
 # Local parity with CI. `make check` is the whole PR gate.
-.PHONY: install lint typecheck test build docker audit openspec check
+.PHONY: install hooks lint typecheck test build docker audit openspec harness check
 
 install:
-	uv sync --locked --all-extras && uv run pre-commit install
+	uv sync --locked --all-extras && uv run pre-commit install --hook-type pre-commit --hook-type pre-push
+
+hooks:
+	uv run pre-commit run --all-files --hook-stage pre-commit
+	uv run pre-commit run --all-files --hook-stage pre-push
 
 lint:
 	uv run ruff check . && uv run ruff format --check .

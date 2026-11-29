@@ -6,6 +6,7 @@ cd "$root" || exit 0
 branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?')"
 active=""
 if [ -d openspec/changes ]; then
+  # shellcheck disable=SC2010  # names are change slugs, never odd filenames
   active="$(ls -1 openspec/changes 2>/dev/null | grep -v '^archive$' | tr '\n' ' ')"
 fi
 if [ -f context-lake/README.md ]; then
