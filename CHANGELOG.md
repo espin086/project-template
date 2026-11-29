@@ -7,6 +7,8 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- `scripts/rename.py` is tested to carry the new name and `--owner` through the README badges, the
+  coverage endpoint URL, the banner text and the image alt text.
 - README opens with an SVG banner, one sentence, live status badges (CI, coverage, CodeQL, license),
   install commands and a labeled "Built with" row, then what each surface offers and the command that
   proves it. No badge states a fixed result. Cloud deploy buttons arrive with changes 0003 and 0004.

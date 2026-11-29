@@ -90,3 +90,28 @@ def test_renamed_copy_passes_its_own_checks(renamed: Path) -> None:
         check=False,
     )
     assert result.returncode == 0, result.stdout[-3000:] + result.stderr[-1000:]
+
+
+def test_readme_badges_and_banner_follow_the_rename(tmp_path: Path) -> None:
+    for rel in ("README.md", "docs/assets/banner.svg", "scripts/rename.py"):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / rel, tmp_path / rel)
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "add", "-A")
+    done = subprocess.run(
+        [sys.executable, "scripts/rename.py", "acme-tool", "--owner", "octo-cat"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    readme = (tmp_path / "README.md").read_text()
+    banner = (tmp_path / "docs/assets/banner.svg").read_text()
+    assert "project-template" not in readme + banner
+    assert "espin086" not in readme + banner
+    assert "https://github.com/octo-cat/acme-tool/actions/workflows/ci.yml/badge.svg" in readme
+    assert "octo-cat%2Facme-tool%2Fbadges%2Fcoverage.json" in readme
+    assert 'alt="acme-tool: ' in readme
+    assert ">acme-tool</text>" in banner
+    assert '<title id="title">acme-tool</title>' in banner
