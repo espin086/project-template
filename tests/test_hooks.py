@@ -239,3 +239,30 @@ def test_startup_budget_under_150_lines(repo: Path) -> None:
     assert all(name in head for name in ("cli/", "rest/", "mcp_server/"))
     layering = (REPO_ROOT / ".claude" / "rules" / "layering.md").read_text()
     assert all(name in layering for name in ("cli/", "rest/", "mcp_server/"))
+
+
+FORMATTER_FILES = [
+    "AGENTS.md",
+    "CONTRIBUTING.md",
+    "openspec/config.yaml",
+    ".pre-commit-config.yaml",
+    ".github/pull_request_template.md",
+    ".github/workflows/ci.yml",
+    "Makefile",
+]
+
+
+def test_one_formatter_named_everywhere() -> None:
+    """Ruff is the only formatter: no Black or isort anywhere an agent or CI reads."""
+    texts = {name: (REPO_ROOT / name).read_text() for name in FORMATTER_FILES}
+    texts.update({p.name: p.read_text() for p in (REPO_ROOT / ".claude" / "rules").glob("*.md")})
+    for name, text in texts.items():
+        assert not re.search(r"\b(black|isort)\b", text, re.IGNORECASE), name
+    assert "ruff format" in texts["AGENTS.md"]
+    assert "ruff format" in texts["CONTRIBUTING.md"]
+    assert "Ruff" in texts[".github/pull_request_template.md"]
+    assert "ruff-format" in texts[".pre-commit-config.yaml"]
+    assert "ruff format --check" in texts[".github/workflows/ci.yml"]
+    pyproject = (REPO_ROOT / "pyproject.toml").read_text()
+    assert re.search(r"^line-length = 100$", pyproject, re.MULTILINE)
+    assert '"I"' in pyproject

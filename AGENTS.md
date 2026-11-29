@@ -46,8 +46,9 @@ openspec new change <slug>   # start a change (or /propose)
   plan-then-apply, secrets by reference, CI never applies (`.claude/rules/cloud-deploy.md`).
 - Follow `CONTRIBUTING.md`: issue → planning PR → maintainer merges plan → implementation PR.
   An unmerged plan is not permission to code. Work one task per coherent commit.
-- After every Python edit: `black --line-length=100 <file>` then
-  `isort --profile=black --line-length=100 <file>`. Do not manually reorder imports.
+- After every Python edit: `ruff format <file>` then `ruff check --select I --fix <file>`
+  (line length 100, set in `pyproject.toml`). Ruff is the only formatter. Do not manually
+  reorder imports.
 
 ## Code Review Rules
 

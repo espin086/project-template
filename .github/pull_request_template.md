@@ -33,6 +33,6 @@
 - [ ] For implementation: plan already merged into default branch; scope and task IDs match
 - [ ] Each completed task has a coherent commit with relevant tests and changelog
 - [ ] Required checks passed; unchecked/skipped validation is explained above
-- [ ] Python edits formatted with Black and isort, line length 100 (or no Python edits)
+- [ ] Python edits formatted with Ruff (`ruff format`, Ruff import rule), line length 100 (or no Python edits)
 - [ ] No secrets, private lake content, or unsupported product claims in public artifacts
 - [ ] Release/version or maintenance exception fields are explicitly explained when applicable

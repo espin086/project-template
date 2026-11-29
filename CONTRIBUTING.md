@@ -27,8 +27,8 @@ Humans, Claude, and Codex use the same workflow. The maintainer merges PRs; agen
    reviewed history; follow-up fixes are new commits. Plan tasks for roughly two hours or less.
 6. **Verify and open the implementation PR.** Run `make check`, relevant integration/contract
    tests, and fill every applicable PR-template field. After any Python edit, run
-   `black --line-length=100 <file>` and `isort --profile=black --line-length=100 <file>`.
-   Existing Ruff checks still run; resolve disagreement in favor of the required formatters.
+   `ruff format <file>` and `ruff check --select I --fix <file>`. Ruff is the only formatter
+   and import sorter; line length 100 comes from `pyproject.toml`.
 7. **Review, merge, close.** Fix findings and let the maintainer merge after required checks.
    Every PR closes an issue. Intermediate PRs close their task sub-issue; the PR that delivers
    the capability closes the feature issue (`Closes #N`). `Refs #N` alone never links a PR.

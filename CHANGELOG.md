@@ -7,6 +7,8 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- Ruff is the only formatter (`ruff format` plus Ruff's import rule, line length 100). The Black and
+  isort instructions are gone from `AGENTS.md`, `CONTRIBUTING.md` and the pull request template.
 - One template for every surface (change 0005): public Python API at the package root, optional
   HTTP (`serve`) and MCP (`mcp`) adapters, Homebrew formula from a release, and a rename script
   that covers all of them. See the entries below for each piece.

@@ -8,7 +8,7 @@ Waves A and D need no other change. Wave B needs 0005. Wave C needs 0003 and 000
 
 ## Wave A: repository standards
 
-- [ ] **A1. One formatter (maintainer confirms design D3).** Configure the chosen formatter,
+- [x] **A1. One formatter (maintainer confirms design D3).** Configure the chosen formatter,
       remove the other from pre-commit, CI, `AGENTS.md`, `CONTRIBUTING.md`, the pull request
       template and `.claude/rules`. Reformat in one commit with no other change and add its
       hash to `.git-blame-ignore-revs`.
