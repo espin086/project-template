@@ -10,5 +10,5 @@ specs, tasks and design; implementation PRs reference the merged plan and its ta
 
 Current `pr-gates.yml` checks changed paths only; maintainers must verify the sequence until
 change 0002's stronger gate is implemented after plan merge. A bypass label alone is not
-permission to ignore this workflow. Design decisions belong in the private lake, linked
-from the proposal; public contributors can use reviewed local standards without lake access.
+permission to ignore this workflow. Design decisions belong in the proposal, linked to any
+lake page the project has; contributors can use reviewed local standards without a lake.

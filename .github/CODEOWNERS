@@ -1,2 +1,8 @@
-# Sole maintainer. Reviews are not required by the ruleset; this is for routing.
-* @espin086
+# Sole maintainer today. Reviews are not required by the ruleset; this routes requests.
+# One line per area, so a project with more than one maintainer edits owners, not structure.
+# `python scripts/rename.py <name> --owner <github-login>` sets the owner on every line.
+*                                   @espin086
+/.github/                           @espin086
+/deploy/                            @espin086
+/openspec/                          @espin086
+/src/project_template/telemetry.py  @espin086

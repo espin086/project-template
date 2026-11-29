@@ -10,8 +10,9 @@ Humans, Claude, and Codex use the same workflow. The maintainer merges PRs; agen
 2. **Plan in its own PR.** Create `spec/<issue>-<slug>` from the default branch. Write
    `openspec/changes/<slug>/proposal.md`, `tasks.md`, and scenario deltas under `specs/`.
    Link the issue, relevant architecture decisions, risks, tests and rollback approach.
-   Mark the PR **planning** using the standard PR template. Link with `Refs #N` so merging
-   the plan does not close the issue. Investigation is allowed; feature code is not.
+   Mark the PR **planning** using the standard PR template. Open a `Plan: <feature>`
+   sub-issue of the feature issue and close it with this PR (`Closes #<plan>`), so the
+   feature issue stays open. Investigation is allowed; feature code is not.
 3. **Wait for merge.** The maintainer reviews and merges the planning PR into the default
    branch. Approval without merge is insufficient. Do not begin production implementation
    while the plan is open. Clarify scope through the issue and revise the plan as needed.
@@ -26,10 +27,12 @@ Humans, Claude, and Codex use the same workflow. The maintainer merges PRs; agen
    reviewed history; follow-up fixes are new commits. Plan tasks for roughly two hours or less.
 6. **Verify and open the implementation PR.** Run `make check`, relevant integration/contract
    tests, and fill every applicable PR-template field. After any Python edit, run
-   `black --line-length=100 <file>` and `isort --profile=black --line-length=100 <file>`.
-   Existing Ruff checks still run; resolve disagreement in favor of the required formatters.
+   `ruff format <file>` and `ruff check --select I --fix <file>`. Ruff is the only formatter
+   and import sorter; line length 100 comes from `pyproject.toml`.
 7. **Review, merge, close.** Fix findings and let the maintainer merge after required checks.
-   Intermediate PRs use `Refs #N`; the final delivered capability uses `Closes #N`.
+   Every PR closes an issue. Intermediate PRs close their task sub-issue; the PR that delivers
+   the capability closes the feature issue (`Closes #N`). `Refs #N` alone never links a PR.
+   Why this applies to one-line fixes too: `.claude/rules/pr-issue-link.md`.
    Archive the change after implementation merges and canonical specs reflect the behavior.
 
 For documentation-only maintenance, use an issue and state the exact scope in the PR.
@@ -42,8 +45,9 @@ need maintainer triage; their existing labels do not authorize a feature impleme
 AGENTS and linked procedures require this sequence. Main's active ruleset requires PRs and
 checks, blocks force pushes/deletions, and has no bypass actors. It has zero required approving
 reviews for the sole maintainer; it is not a second-human approval requirement.
-The current OpenSpec checker only checks changed paths. It does **not** validate a linked issue,
-a merged planning PR, ancestry, substantive exception reasons, or task-sized commits. These
+PR gate 5 fails any PR that closes no issue, and the `pr-issue-link` hook stops Claude and
+Codex before they open one. The OpenSpec checker only checks changed paths. It does **not**
+validate a merged planning PR, ancestry, substantive exception reasons, or task-sized commits. These
 remain maintainer review checks until the stronger gate in
 [change 0002](openspec/changes/0002-review-workflow/proposal.md) is merged and implemented.
 The pre-existing foundation PR is bootstrap work, not proof of retroactive compliance.

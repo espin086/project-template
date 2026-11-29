@@ -22,7 +22,7 @@ expect_failure() {
 }
 merge_snapshot() {
   git -C "$target_repo" fetch -q origin
-  git -C "$target_repo" merge --squash "origin/sync/aisl-$1" > /dev/null
+  git -C "$target_repo" merge --squash "origin/sync/mirror-$1" > /dev/null
   git -C "$target_repo" commit -q -m 'Reviewed snapshot'
   git -C "$target_repo" push -q origin main
 }
@@ -69,14 +69,14 @@ git -C "$target_repo" remote add origin "$fixture/template-remote.git"
 git -C "$target_repo" commit -q --allow-empty -m Empty
 git -C "$target_repo" push -q origin main
 git config -f "$source_repo/.gitmodules" submodule.context-lake.path context-lake
-git config -f "$source_repo/.gitmodules" submodule.context-lake.url 'https://github.com/AI-Solutions-Lab-LLC/context-lake.git'
+git config -f "$source_repo/.gitmodules" submodule.context-lake.url 'https://github.com/espin086/context-lake.git'
 git -C "$source_repo" add .gitmodules
 git -C "$source_repo" update-index --add --cacheinfo "160000,$first,context-lake"
 git -C "$source_repo" commit -q -m Template
 third=$(git -C "$source_repo" rev-parse HEAD)
 run_snapshot project-template
 git -C "$target_repo" fetch -q origin
-ref="origin/sync/aisl-$third"
+ref="origin/sync/mirror-$third"
 test "$(git -C "$target_repo" rev-parse "$ref:context-lake")" = "$first"
 git -C "$target_repo" show "$ref:.gitmodules" > "$fixture/modules"
 test "$(git config -f "$fixture/modules" --get submodule.context-lake.url)" = 'https://github.com/espin086/context-lake.git'

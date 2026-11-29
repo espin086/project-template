@@ -26,7 +26,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE_NAME: aisolutionslab/project-template
+  IMAGE_NAME: espin086/project-template
 
 jobs:
   decide:
@@ -37,8 +37,8 @@ jobs:
       publish: ${{ steps.check.outputs.publish }}
       target: ${{ steps.check.outputs.target }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
       - id: check
@@ -73,13 +73,12 @@ jobs:
     if: needs.decide.outputs.publish == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: "3.12"
-      - run: pip install build twine
-      - run: python -m build
-      - run: twine check --strict dist/*
+      - run: uv build
+      - run: uvx twine check --strict dist/*
       - name: Assert the built version matches the decision
         env:
           EXPECTED: ${{ needs.decide.outputs.version }}
@@ -89,7 +88,7 @@ jobs:
             || { echo "::error::No wheel for expected version ${EXPECTED}"; exit 1; }
           test -f "dist/project_template-${EXPECTED}.tar.gz" \
             || { echo "::error::No sdist for expected version ${EXPECTED}"; exit 1; }
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: release-dist
           path: dist/
@@ -108,11 +107,11 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: release-dist
           path: dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
         with:
           repository-url: ${{ needs.decide.outputs.target == 'testpypi' && 'https://test.pypi.org/legacy/' || '' }}
           print-hash: true
@@ -128,22 +127,22 @@ jobs:
       packages: write
       id-token: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: docker/setup-qemu-action@v4
-      - uses: docker/setup-buildx-action@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
       - name: Log in to Docker Hub
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Log in to GHCR
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
       - id: meta
-        uses: docker/metadata-action@v6
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
         with:
           images: |
             ${{ env.IMAGE_NAME }}
@@ -152,7 +151,7 @@ jobs:
             type=semver,pattern={{version}},value=v${{ needs.decide.outputs.version }}
             type=semver,pattern={{major}}.{{minor}},value=v${{ needs.decide.outputs.version }}
             type=raw,value=latest
-      - uses: docker/build-push-action@v7
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
           platforms: linux/amd64,linux/arm64
@@ -167,6 +166,57 @@ jobs:
           # Debian security patches; a cached layer froze openssl at a CVE'd version.
           no-cache-filters: runtime
 
+  publish-brew:
+    name: Propose the Homebrew formula
+    needs: [decide, publish-pypi]
+    # Only for public PyPI and only when a tap is configured (repository variable BREW_TAP,
+    # for example espin086/homebrew-tap). The release does not wait on this job.
+    if: needs.decide.outputs.publish == 'true' && needs.decide.outputs.target == 'pypi' && vars.BREW_TAP != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.12"
+      - name: Render the formula from the released sdist and the lock
+        env:
+          VERSION: ${{ needs.decide.outputs.version }}
+        run: |
+          NAME=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["name"])')
+          curl --fail --silent --show-error --retry 10 --retry-delay 15 --retry-all-errors \
+            "https://pypi.org/pypi/${NAME}/${VERSION}/json" -o release.json
+          URL=$(python -c 'import json; print(next(u["url"] for u in json.load(open("release.json"))["urls"] if u["packagetype"] == "sdist"))')
+          SHA=$(python -c 'import json; print(next(u["digests"]["sha256"] for u in json.load(open("release.json"))["urls"] if u["packagetype"] == "sdist"))')
+          uv export --locked --no-dev --no-emit-project --all-extras --no-header \
+            --format requirements-txt > requirements.txt
+          mkdir -p out
+          python scripts/brew_formula.py --sdist-url "$URL" --sha256 "$SHA" \
+            --requirements requirements.txt > "out/${NAME}.rb"
+          echo "NAME=${NAME}" >> "$GITHUB_ENV"
+      - name: Open a pull request on the tap
+        env:
+          # Fine-grained token scoped to the tap repository only.
+          GH_TOKEN: ${{ secrets.BREW_TAP_TOKEN }}
+          TAP: ${{ vars.BREW_TAP }}
+          VERSION: ${{ needs.decide.outputs.version }}
+        run: |
+          BRANCH="brew/${NAME}-${VERSION}"
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${TAP}.git" tap
+          cd tap
+          mkdir -p Formula
+          cp "../out/${NAME}.rb" "Formula/${NAME}.rb"
+          git add Formula
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "${NAME} ${VERSION}"
+          # Push a new branch only. The tap's default branch is never written to.
+          git push origin "HEAD:refs/heads/${BRANCH}"
+          gh pr create --repo "$TAP" --head "$BRANCH" \
+            --title "${NAME} ${VERSION}" \
+            --body "Formula rendered by the release workflow for ${NAME} ${VERSION}."
+
   github-release:
     name: Tag and create GitHub release
     needs: [decide, publish-pypi, publish-image]
@@ -175,10 +225,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: release-dist
           path: dist/

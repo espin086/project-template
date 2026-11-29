@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -83,10 +84,14 @@ def test_openspec_gate_silent_with_change(repo: Path) -> None:
     assert p.stdout == ""
 
 
-def test_session_context_reports_missing_lake(repo: Path) -> None:
+def test_session_context_reports_an_empty_lake_once(repo: Path) -> None:
+    (repo / "context-lake").mkdir()
+    (repo / "context-lake" / ".gitkeep").write_bytes(b"")
     p = run_hook("session-context.sh", repo, {})
     assert p.returncode == 0
-    assert "missing" in p.stdout
+    assert p.stdout.count("no lake pages") == 1
+    assert "missing" not in p.stdout
+    assert "submodule" not in p.stdout
     assert "branch=main" in p.stdout
 
 
@@ -111,3 +116,225 @@ def test_stop_checklist_reminds(repo: Path) -> None:
     p = run_hook("stop-checklist.sh", repo, {})
     assert "CHANGELOG" in p.stdout
     assert "openspec" in p.stdout
+
+
+def _pr_denied(repo: Path, payload: dict[str, object]) -> bool:
+    p = run_hook("pr-issue-link.sh", repo, payload)
+    assert p.returncode == 0, p.stderr
+    if not p.stdout.strip():
+        return False
+    return bool(json.loads(p.stdout)["hookSpecificOutput"]["permissionDecision"] == "deny")
+
+
+def test_pr_create_without_closing_keyword_is_denied(repo: Path) -> None:
+    assert _pr_denied(repo, bash('gh pr create --title x --body "tidy"'))
+    assert _pr_denied(repo, bash('gh pr create --title x --body "Refs #12"'))
+    assert _pr_denied(repo, bash('cd r && gh pr create --body "tidy"'))
+    mcp = "mcp__github__create_pull_request"
+    assert _pr_denied(repo, {"tool_name": mcp, "tool_input": {"body": "tidy"}})
+
+
+def test_pr_create_with_closing_keyword_passes(repo: Path) -> None:
+    assert not _pr_denied(repo, bash('gh pr create --title x --body "Closes #12"'))
+    heredoc = "gh pr create --body \"$(cat <<'EOF'\nWhy\n\nFixes org/repo#4\nEOF\n)\""
+    assert not _pr_denied(repo, bash(heredoc))
+    assert not _pr_denied(repo, bash('gh issue create --body "hooks deny `gh pr create`"'))
+    assert not _pr_denied(repo, bash("gh pr list"))
+    mcp = "mcp__github__create_pull_request"
+    assert not _pr_denied(repo, {"tool_name": mcp, "tool_input": {"body": "Closes #1"}})
+
+
+def test_pr_create_with_body_file_closing_keyword_passes(repo: Path) -> None:
+    (repo / "ok.md").write_text("Closes #7\n")
+    (repo / "bad.md").write_text("Summary\n")
+    assert not _pr_denied(repo, bash("gh pr create -t x -F ok.md"))
+    assert _pr_denied(repo, bash("gh pr create -t x --body-file=bad.md"))
+
+
+def test_pr_issue_link_hook_runs_in_claude_and_codex() -> None:
+    claude = json.loads((REPO_ROOT / ".claude" / "settings.json").read_text())
+    codex = json.loads((REPO_ROOT / ".codex" / "hooks.json").read_text())
+    for config in (claude, codex):
+        commands = [h["command"] for e in config["hooks"]["PreToolUse"] for h in e["hooks"]]
+        assert any("pr-issue-link.sh" in c for c in commands)
+
+
+def test_pr_issue_link_hook_leaves_an_unreadable_body_file_to_ci(repo: Path) -> None:
+    p = run_hook("pr-issue-link.sh", repo, bash("gh pr create --body-file $UNSET_DIR/body.md"))
+    decision = json.loads(p.stdout)["hookSpecificOutput"]
+    assert "permissionDecision" not in decision
+    assert "could not read the PR body file" in decision["additionalContext"]
+
+
+def test_no_organization_names_outside_change_history() -> None:
+    names = (
+        "AI-Solutions" + "-Lab-LLC",
+        "aisolutions" + "lab",
+        "AI" + "SL",
+        "AI Solutions" + " Lab",
+    )
+    pattern = "|".join(names)
+    out = subprocess.run(
+        [
+            "git",
+            "grep",
+            "-l",
+            "-i",
+            "-E",
+            pattern,
+            "--",
+            ".",
+            ":!openspec/changes",
+            ":!CHANGELOG.md",
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert out.returncode == 1, f"former organization still named in:\n{out.stdout}"
+
+
+def test_session_context_points_at_the_lake_index_when_present(repo: Path) -> None:
+    (repo / "context-lake").mkdir()
+    (repo / "context-lake" / "README.md").write_text("# index\n")
+    p = run_hook("session-context.sh", repo, {})
+    assert "context-lake/README.md" in p.stdout
+    assert "no lake pages" not in p.stdout
+
+
+def test_lake_lookup_is_silent_when_folder_is_empty(repo: Path) -> None:
+    (repo / "context-lake").mkdir()
+    (repo / "context-lake" / ".gitkeep").write_bytes(b"")
+    p = run_hook("lake-lookup.sh", repo, {"prompt": "where is the storage decision"})
+    assert p.returncode == 0
+    assert p.stdout == ""
+
+
+def test_no_submodule_instructions_remain() -> None:
+    scanned = [REPO_ROOT / "AGENTS.md", REPO_ROOT / "openspec" / "config.yaml"]
+    for folder in (".claude", ".agents", "docs"):
+        scanned += [f for f in (REPO_ROOT / folder).rglob("*") if f.is_file()]
+    offenders = []
+    for f in scanned:
+        if f.name == "MIGRATING.md":
+            continue
+        text = f.read_text(errors="ignore")
+        if re.search(r"git submodule|submodule (update|pointer)|bump the submodule", text, re.I):
+            offenders.append(str(f.relative_to(REPO_ROOT)))
+    assert not offenders, offenders
+
+
+def test_startup_budget_under_150_lines(repo: Path) -> None:
+    """The text every session reads first: AGENTS.md, CLAUDE.md and the session hook output.
+
+    Path-scoped rules load on demand and are not counted; the always-on rules are counted
+    separately in the change's report, not capped here.
+    """
+    agents = (REPO_ROOT / "AGENTS.md").read_text()
+    claude = (REPO_ROOT / "CLAUDE.md").read_text()
+    hook = run_hook("session-context.sh", repo, {}).stdout
+    total = len(agents.splitlines()) + len(claude.splitlines()) + len(hook.splitlines())
+    assert total < 150, f"startup text is {total} lines"
+    head = " ".join(agents.splitlines()[:4])
+    assert all(name in head for name in ("cli/", "rest/", "mcp_server/"))
+    layering = (REPO_ROOT / ".claude" / "rules" / "layering.md").read_text()
+    assert all(name in layering for name in ("cli/", "rest/", "mcp_server/"))
+
+
+FORMATTER_FILES = [
+    "AGENTS.md",
+    "CONTRIBUTING.md",
+    "openspec/config.yaml",
+    ".pre-commit-config.yaml",
+    ".github/pull_request_template.md",
+    ".github/workflows/ci.yml",
+    "Makefile",
+]
+
+
+def test_one_formatter_named_everywhere() -> None:
+    """Ruff is the only formatter: no Black or isort anywhere an agent or CI reads."""
+    texts = {name: (REPO_ROOT / name).read_text() for name in FORMATTER_FILES}
+    texts.update({p.name: p.read_text() for p in (REPO_ROOT / ".claude" / "rules").glob("*.md")})
+    for name, text in texts.items():
+        assert not re.search(r"\b(black|isort)\b", text, re.IGNORECASE), name
+    assert "ruff format" in texts["AGENTS.md"]
+    assert "ruff format" in texts["CONTRIBUTING.md"]
+    assert "Ruff" in texts[".github/pull_request_template.md"]
+    assert "ruff-format" in texts[".pre-commit-config.yaml"]
+    assert "ruff format --check" in texts[".github/workflows/ci.yml"]
+    pyproject = (REPO_ROOT / "pyproject.toml").read_text()
+    assert re.search(r"^line-length = 100$", pyproject, re.MULTILINE)
+    assert '"I"' in pyproject
+
+
+def _precommit() -> dict[str, object]:
+    import yaml
+
+    data = yaml.safe_load((REPO_ROOT / ".pre-commit-config.yaml").read_text())
+    assert isinstance(data, dict)
+    return data
+
+
+def _hooks() -> dict[str, dict[str, object]]:
+    found: dict[str, dict[str, object]] = {}
+    for repo in _precommit()["repos"]:  # type: ignore[attr-defined]
+        for hook in repo["hooks"]:
+            found[hook["id"]] = hook
+    return found
+
+
+DESIGN_D4_HOOKS = {
+    "check-added-large-files",
+    "check-merge-conflict",
+    "check-toml",
+    "check-yaml",
+    "detect-private-key",
+    "end-of-file-fixer",
+    "mixed-line-ending",
+    "trailing-whitespace",
+    "no-commit-to-branch",
+    "ruff-check",
+    "ruff-format",
+    "actionlint",
+    "hadolint-docker",
+    "gitleaks",
+    "mypy",
+    "no-lake-gitlink",
+    "openspec-validate",
+    "terraform_fmt",
+    "terraform_tflint",
+    "shellcheck",
+    "uv-lock",
+    "markdown-relative-links",
+    "check-github-workflows",
+    "check-github-issue-forms",
+}
+
+
+def test_hook_inventory_matches_design() -> None:
+    assert set(_hooks()) == DESIGN_D4_HOOKS
+
+
+def test_every_hook_is_pinned() -> None:
+    for repo in _precommit()["repos"]:  # type: ignore[attr-defined]
+        if repo["repo"] == "local":
+            continue
+        rev = str(repo["rev"])
+        assert rev not in {"main", "master", "HEAD", "latest"}, repo["repo"]
+        assert re.fullmatch(r"v?\d+(\.\d+)+|[0-9a-f]{40}", rev), (repo["repo"], rev)
+
+
+def test_slow_hooks_run_at_push() -> None:
+    hooks = _hooks()
+    for slow in ("mypy", "terraform_tflint"):
+        assert hooks[slow]["stages"] == ["pre-push"], slow
+    assert _precommit()["default_stages"] == ["pre-commit"]
+    for fast in ("ruff-check", "ruff-format", "shellcheck", "openspec-validate"):
+        assert "stages" not in hooks[fast], fast
+    makefile = (REPO_ROOT / "Makefile").read_text()
+    assert "hooks:" in makefile
+    assert "--hook-stage pre-push" in makefile
+    ci = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text()
+    assert "pre-commit run --all-files --hook-stage pre-commit" in ci
+    assert "pre-commit run --all-files --hook-stage pre-push" in ci

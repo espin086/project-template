@@ -1,20 +1,20 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
 name = "project-template"
 dynamic = ["version"]
-description = "AI Solutions Lab project template: Python CLI + library, Docker image, PyPI release, OpenSpec-gated changes, Claude and Codex harness."
+description = "Project template: Python CLI + library, Docker image, PyPI release, OpenSpec-gated changes, Claude and Codex harness."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { file = "LICENSE" }
-authors = [{ name = "JJ Espinoza", email = "jj.espinoza.la@gmail.com" }]
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "JJ Espinoza" }]
 keywords = ["template", "cli"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
@@ -27,23 +27,44 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+api = [
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+]
+mcp = [
+  "mcp>=2.0",
+]
+otel = [
+  "opentelemetry-api>=1.45",
+  "opentelemetry-sdk>=1.45",
+  "opentelemetry-exporter-otlp>=1.45",
+  "opentelemetry-instrumentation-fastapi>=0.66b0",
+]
+all = [
+  "project-template[api,mcp,otel]",
+]
+
+[dependency-groups]
 dev = [
+  "hatchling>=1.27",
+  "httpx2>=2.0",
   "pytest>=9.1.1",
   "pytest-cov>=7.1.0",
   "ruff>=0.16.9",
   "mypy>=2.3.1",
   "pip-audit>=2.10.1",
   "pre-commit>=4.6.2",
+  "twine>=6.1",
 ]
 
 [project.scripts]
 project-template = "project_template.cli.main:app"
 
 [project.urls]
-Homepage = "https://github.com/AI-Solutions-Lab-LLC/project-template"
-Issues = "https://github.com/AI-Solutions-Lab-LLC/project-template/issues"
-Changelog = "https://github.com/AI-Solutions-Lab-LLC/project-template/blob/main/CHANGELOG.md"
-Source = "https://github.com/AI-Solutions-Lab-LLC/project-template"
+Homepage = "https://github.com/espin086/project-template"
+Issues = "https://github.com/espin086/project-template/issues"
+Changelog = "https://github.com/espin086/project-template/blob/main/CHANGELOG.md"
+Source = "https://github.com/espin086/project-template"
 
 [tool.hatch.version]
 path = "src/project_template/__about__.py"

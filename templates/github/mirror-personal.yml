@@ -11,7 +11,7 @@ jobs:
   mirror:
     if: >-
       vars.MIRROR_ENABLED == 'true' && github.event.repository.private == true &&
-      github.repository_owner == 'AI-Solutions-Lab-LLC' &&
+      github.repository_owner == 'espin086' &&
       github.ref_name == github.event.repository.default_branch &&
       (github.event.repository.name == 'context-lake' || github.event.repository.name == 'project-template')
     runs-on: ubuntu-latest
@@ -70,6 +70,6 @@ jobs:
           count=$(gh pr list --repo "espin086/$REPO" --head "$BRANCH" --base "$BASE" --json number --jq length)
           if [ "$count" = 0 ]; then
             gh pr create --repo "espin086/$REPO" --head "$BRANCH" --base "$BASE" \
-              --title "chore: reconcile AISL $SOURCE_SHA" \
-              --body "Managed private snapshot from AI-Solutions-Lab-LLC/$REPO@$SOURCE_SHA. Review before merging. Common changes belong upstream; credentials are not copied."
+              --title "chore: reconcile $SOURCE_SHA" \
+              --body "Managed private snapshot from espin086/$REPO@$SOURCE_SHA. Review before merging. Common changes belong upstream; credentials are not copied."
           fi

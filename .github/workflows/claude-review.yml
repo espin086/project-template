@@ -17,6 +17,10 @@ on:
   pull_request_review_comment:
     types: [created]
 
+# Default-deny at the top; each job below lists what it needs.
+permissions:
+  contents: read
+
 # One group per event type. The review jobs post comments, and each comment starts a new
 # run of this workflow; sharing one group let that run cancel the review that posted it
 # (#21). Only a new push supersedes a review; comment runs never cancel one another.
@@ -38,7 +42,7 @@ jobs:
       issues: read
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
           submodules: false
@@ -54,7 +58,7 @@ jobs:
             echo "present=false" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.key.outputs.present == 'true'
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           plugin_marketplaces: "https://github.com/anthropics/claude-code.git"
@@ -75,7 +79,7 @@ jobs:
       issues: read
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
           submodules: false
@@ -91,7 +95,7 @@ jobs:
             echo "present=false" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.key.outputs.present == 'true'
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           prompt: |
@@ -99,7 +103,7 @@ jobs:
             Follow .claude/skills/review-pr/SKILL.md exactly. In short:
             1. Read the PR body and find the OpenSpec change it names under openspec/changes/. If a major path changed and no change is named, say so.
             2. Read that change's proposal.md, tasks.md and specs/. Compare the diff (git diff origin/${{ github.base_ref }}...HEAD) against it: every new behaviour must map to a scenario, every scenario to a test.
-            3. This workflow does not fetch the private context lake. Read docs/CONTEXT-LAKE.md and local specs; do not initialize submodules or fetch private context. Report lake conformance as unavailable, not PASS, when its files are absent. Never quote private lake content in review comments.
+            3. Read context-lake/README.md only when it exists in this checkout (see docs/CONTEXT-LAKE.md); an empty context-lake/ is normal. Use local specs and do not fetch external context. Report lake conformance as unavailable, not PASS, when no lake pages exist. Never quote lake content that looks private in review comments.
             4. Check CHANGELOG.md was updated for user-visible changes and the version, if bumped, has a section.
             5. Post ONE review comment with `gh pr comment`: a short verdict line (PASS / WARN / BLOCK), then findings as `path:line: severity: problem. fix.` Skip praise. Under 40 lines.
           claude_args: '--allowedTools "Bash(gh pr comment:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(git diff:*),Bash(git log:*),Read,Grep,Glob" --max-turns 30'
@@ -116,7 +120,7 @@ jobs:
       issues: write
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
           submodules: false
@@ -132,8 +136,8 @@ jobs:
             echo "present=false" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.key.outputs.present == 'true'
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          prompt: "Handle the requested task using local docs and specs. Do not fetch private context or initialize submodules; see docs/CONTEXT-LAKE.md. Report lake conformance as unavailable when its files are absent."
+          prompt: "Handle the requested task using local docs and specs. Do not fetch external context; see docs/CONTEXT-LAKE.md. Report lake conformance as unavailable when no lake pages exist."
           claude_args: "--max-turns 60"

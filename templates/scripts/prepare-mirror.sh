@@ -11,8 +11,8 @@ cd "$target_dir"
 base=$(git symbolic-ref --short HEAD)
 head=$(git rev-parse HEAD)
 git fetch --no-tags "$source_dir" "$sha"
-git config user.name 'AISL mirror bot'
-git config user.email 'aisl-mirror[bot]@users.noreply.github.com'
+git config user.name 'mirror bot'
+git config user.email 'mirror-bot[bot]@users.noreply.github.com'
 # Materialize a source tree in a temporary index; include deterministic personal overlay.
 index_dir=$(mktemp -d)
 trap 'rm -f "$index_dir/index" "$index_dir/modules"; rmdir "$index_dir"' EXIT
@@ -21,7 +21,7 @@ snapshot_tree() {
   GIT_INDEX_FILE="$index_dir/index" git read-tree "$revision"
   if [ "$repo" = project-template ]; then
     git show "$revision:.gitmodules" > "$index_dir/modules"
-    test "$(git config -f "$index_dir/modules" --get submodule.context-lake.url)" = 'https://github.com/AI-Solutions-Lab-LLC/context-lake.git'
+    test "$(git config -f "$index_dir/modules" --get submodule.context-lake.url)" = 'https://github.com/espin086/context-lake.git'
     git config -f "$index_dir/modules" submodule.context-lake.url 'https://github.com/espin086/context-lake.git'
     blob=$(git hash-object -w "$index_dir/modules")
     GIT_INDEX_FILE="$index_dir/index" git update-index --add --cacheinfo "100644,$blob,.gitmodules"
@@ -44,14 +44,14 @@ else
   [ -z "$(git ls-tree "$head")" ] || { echo 'First sync requires an empty root commit; existing files are not overwritten'; exit 1; }
 fi
 tree=$(snapshot_tree "$sha")
-branch="sync/aisl-$sha"
+branch="sync/mirror-$sha"
 existing=$(git ls-remote --heads origin "refs/heads/$branch" | cut -f1)
 if [ -n "$existing" ]; then
   git fetch origin "refs/heads/$branch"
   test "$(git rev-parse 'FETCH_HEAD^{tree}')" = "$tree" || { echo 'Existing sync branch differs; refusing overwrite'; exit 1; }
 else
   # Second parent retains original source commits and permits repeat drift verification.
-  commit=$(printf 'chore: reconcile AISL %s\n' "$sha" | git commit-tree "$tree" -p "$head" -p "$sha")
+  commit=$(printf 'chore: reconcile %s\n' "$sha" | git commit-tree "$tree" -p "$head" -p "$sha")
   git push origin "$commit:refs/heads/$branch"
 fi
 # Keep original source commits reachable even if the personal PR is squash-merged.

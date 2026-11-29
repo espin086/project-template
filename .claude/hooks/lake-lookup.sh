@@ -4,6 +4,8 @@
 set -u
 root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 [ -d "$root/context-lake" ] || exit 0
+# An empty lake (only .gitkeep) is normal: stay silent.
+[ -n "$(find "$root/context-lake" -name '*.md' -print -quit 2>/dev/null)" ] || exit 0
 prompt="$(cat | python3 -c 'import json,sys; print(json.load(sys.stdin).get("prompt",""))' 2>/dev/null)"
 [ -n "$prompt" ] || exit 0
 words="$(printf '%s' "$prompt" | tr -cs 'A-Za-z0-9' '\n' | awk 'length($0)>=5' | tr 'A-Z' 'a-z' | sort -u | head -12)"
