@@ -21,7 +21,7 @@ Waves A and D need no other change. Wave B needs 0005. Wave C needs 0003 and 000
       `incident` forms, blank issues off, the new template line.
       Test: `tests/test_repo_files.py::test_codeowners_has_default_and_area_owners`,
       `::test_issue_forms_are_valid_and_complete`, `::test_pr_template_sections`.
-- [ ] **A4. Runbooks.** Index, template, `deploy`, `rollback`, `incident`, `rotate-secret`,
+- [x] **A4. Runbooks.** Index, template, `deploy`, `rollback`, `incident`, `rotate-secret`,
       `release`. `deploy`, `rollback` and `rotate-secret` are completed in wave C when the
       commands exist; until then they carry the local and container paths only.
       Test: `tests/test_docs.py::test_runbooks_have_required_sections`,

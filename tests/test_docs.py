@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import tomllib
 from pathlib import Path
 
@@ -38,3 +39,53 @@ def test_readme_lists_every_install_path() -> None:
     releasing = (ROOT / "docs" / "RELEASING.md").read_text()
     assert "BREW_TAP_TOKEN" in releasing
     assert "BREW_TAP=" in releasing
+
+
+RUNBOOKS = Path(__file__).resolve().parents[1] / "docs" / "runbooks"
+RUNBOOK_NAMES = ["deploy", "rollback", "incident", "rotate-secret", "release"]
+EXTERNAL_TOOLS = {"git", "gh", "curl", "docker", "uv"}
+
+
+def _code_commands(text: str) -> list[str]:
+    blocks = re.findall(r"```(?:bash|sh)?\n(.*?)```", text, re.S)
+    return [ln.strip() for b in blocks for ln in b.splitlines() if ln.strip()]
+
+
+def test_runbooks_have_required_sections() -> None:
+    assert (RUNBOOKS / "README.md").exists()
+    assert (RUNBOOKS / "TEMPLATE.md").exists()
+    for name in [*RUNBOOK_NAMES, "TEMPLATE"]:
+        text = (RUNBOOKS / f"{name}.md").read_text()
+        for section in ("Symptom", "Impact", "Check", "Fix", "Verify", "Escalate"):
+            assert f"\n## {section}\n" in text, (name, section)
+        line = re.search(r"^\*\*Last exercised:\*\* (.+)$", text, re.M)
+        assert line, name
+        claim = line.group(1)
+        assert claim.startswith("not yet exercised") or re.match(
+            r"\d{4}-\d{2}-\d{2}, [\w ]+", claim
+        ), (name, claim)
+    index = (RUNBOOKS / "README.md").read_text()
+    for name in RUNBOOK_NAMES:
+        assert f"({name}.md)" in index, name
+
+
+def test_runbook_commands_exist() -> None:
+    root = RUNBOOKS.parents[1]
+    makefile = (root / "Makefile").read_text()
+    targets = set(re.findall(r"^([a-z][\w-]*):", makefile, re.M))
+    compose = (root / "compose.yaml").read_text()
+    cli = (root / "src" / "project_template" / "cli" / "main.py").read_text()
+    for name in [*RUNBOOK_NAMES, "TEMPLATE"]:
+        for cmd in _code_commands((RUNBOOKS / f"{name}.md").read_text()):
+            words = cmd.split()
+            if words[0] == "make":
+                assert words[1] in targets, (name, cmd)
+            elif words[0] == "project-template":
+                assert words[1] == "--version" or f"def {words[1]}(" in cli, (name, cmd)
+            elif words[:3] == ["uv", "run", "python"]:
+                assert (root / words[3]).exists(), (name, cmd)
+            elif words[:2] == ["docker", "compose"]:
+                services = set(re.findall(r"^  (\w+):$", compose, re.M))
+                assert services & set(words), (name, cmd)
+            else:
+                assert words[0] in EXTERNAL_TOOLS, (name, cmd)

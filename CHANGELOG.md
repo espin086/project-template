@@ -7,6 +7,8 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- Runbooks in `docs/runbooks/`: index, template, deploy, rollback, incident, rotate-secret and release.
+  Deploy, rollback and rotate-secret cover local and container paths until cloud deploy lands.
 - CODEOWNERS lists each area (`.github/`, `deploy/`, `openspec/`, the telemetry module). New issue forms
   `plan` and `incident`; the pull request template asks for observability and deploy impact.
   `scripts/rename.py` takes `--owner <github-login>` to set the owner everywhere.
