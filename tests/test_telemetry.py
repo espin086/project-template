@@ -34,7 +34,7 @@ def test_noop_without_endpoint_imports_no_sdk() -> None:
         "import sys\n"
         "from project_template import telemetry\n"
         "assert telemetry.setup() is False\n"
-        "with telemetry.span('x', surface='cli'):\n"
+        "with telemetry.span('x', {'surface': 'cli'}):\n"
         "    pass\n"
         "bad = [m for m in sys.modules if m.startswith('opentelemetry')]\n"
         "assert not bad, bad\n"
@@ -62,8 +62,34 @@ def test_missing_extra_warns_once_and_continues(
 def test_unlisted_attribute_is_dropped() -> None:
     exporter = InMemorySpanExporter()
     assert telemetry.setup(span_exporter=exporter, metric_reader=InMemoryMetricReader()) is True
-    with telemetry.span("cli.hello", surface="cli", request_body="secret-body"):
+    with telemetry.span("cli.hello", {"surface": "cli", "request_body": "secret-body"}):
         pass
     (done,) = exporter.get_finished_spans()
     attrs: dict[str, Any] = dict(done.attributes or {})
     assert attrs == {"surface": "cli"}
+
+
+def test_cli_command_emits_one_span(spans: InMemorySpanExporter) -> None:
+    from typer.testing import CliRunner
+
+    from project_template.cli.main import app
+
+    result = CliRunner().invoke(app, ["hello", "JJ"])
+    assert result.exit_code == 0
+    (done,) = spans.get_finished_spans()
+    assert done.name == "cli.hello"
+    assert done.status.status_code.name == "UNSET"
+    assert dict(done.attributes or {}) == {"surface": "cli", "cli.command": "hello"}
+
+
+def test_error_sets_status_and_records_once(spans: InMemorySpanExporter) -> None:
+    with pytest.raises(RuntimeError), telemetry.span("cli.boom", {"surface": "cli"}):
+        raise RuntimeError("kaboom")
+    with pytest.raises(ValueError), telemetry.span("cli.bad", {"surface": "cli"}):
+        raise ValueError("a user-typed name")
+    boom, bad = spans.get_finished_spans()
+    assert boom.status.status_code.name == "ERROR"
+    assert [e.name for e in boom.events] == ["exception"]
+    assert [e.name for e in bad.events] == ["exception"]
+    assert "a user-typed name" not in repr(dict(bad.events[0].attributes or {}))
+    assert dict(bad.events[0].attributes or {})["exception.type"] == "ValueError"

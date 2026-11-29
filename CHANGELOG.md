@@ -7,6 +7,10 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- Spans on every surface when telemetry is configured: `cli.hello`, `http.<METHOD> <route>` (an incoming
+  `traceparent` is continued) and `mcp.<tool>`. A failure sets the span status to ERROR and records the
+  exception once; messages of input-bearing exception types are not recorded. `serve` and `mcp` are not
+  wrapped in a span, since their work is traced per request and per tool call.
 - `otel` extra and `project_template.telemetry`: `setup()`, `tracer()`, `meter()`, a span-attribute
   allowlist and a no-op path. Off unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set; without the extra it
   warns once on stderr and carries on. Floors: `opentelemetry-api`, `-sdk`, `-exporter-otlp` 1.45,

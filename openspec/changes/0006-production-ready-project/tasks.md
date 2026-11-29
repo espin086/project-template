@@ -42,7 +42,7 @@ Waves A and D need no other change. Wave B needs 0005. Wave C needs 0003 and 000
       Test: `tests/test_telemetry.py::test_noop_without_endpoint_imports_no_sdk`,
       `::test_missing_extra_warns_once_and_continues`,
       `::test_unlisted_attribute_is_dropped`.
-- [ ] **B2. Spans on the three surfaces.** CLI command, HTTP request with `traceparent`
+- [x] **B2. Spans on the three surfaces.** CLI command, HTTP request with `traceparent`
       continuation, MCP tool call; error status.
       Test: `tests/test_telemetry.py::test_cli_command_emits_one_span`,
       `tests/rest/test_tracing.py::test_request_span_continues_traceparent`,

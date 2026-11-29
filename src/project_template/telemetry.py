@@ -164,9 +164,64 @@ def allowed(attributes: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in attributes.items() if k in ALLOWED_ATTRIBUTES}
 
 
+# Exception types whose message can carry user input. Only the type is recorded for these.
+REDACT_MESSAGE_TYPES = frozenset({"ValueError", "ValidationError", "KeyError", "TypeError"})
+
+
+def _fail(current: Any, exc: BaseException) -> None:
+    """Set ERROR on the span and record the exception once. No-op without telemetry."""
+    if not enabled():
+        return
+    from opentelemetry.trace import Status, StatusCode
+
+    kind = type(exc).__name__
+    current.set_status(Status(StatusCode.ERROR))
+    current.set_attribute("error.type", kind)
+    if kind in REDACT_MESSAGE_TYPES:
+        current.add_event("exception", {"exception.type": kind})
+    else:
+        current.record_exception(exc)
+
+
 @contextmanager
-def span(name: str, **attributes: Any) -> Iterator[Any]:
-    """One span with allowlisted attributes. A no-op without telemetry."""
-    with tracer().start_as_current_span(name) as current:
-        current.set_attributes(allowed(attributes))
-        yield current
+def span(
+    name: str,
+    attributes: dict[str, Any] | None = None,
+    *,
+    passthrough: tuple[type[BaseException], ...] = (),
+) -> Iterator[Any]:
+    """One span with allowlisted attributes. A no-op without telemetry.
+
+    An exception sets the span status to ERROR and is recorded once. Types in ``passthrough``
+    (for example a CLI's normal exit) are not failures.
+    """
+    with tracer().start_as_current_span(
+        name, record_exception=False, set_status_on_exception=False
+    ) as current:
+        current.set_attributes(allowed(attributes or {}))
+        try:
+            yield current
+        except passthrough:
+            raise
+        except BaseException as exc:
+            _fail(current, exc)
+            raise
+
+
+def instrument_app(app: Any) -> None:
+    """Trace each request of a FastAPI app as ``http.<METHOD> <route>``, continuing traceparent."""
+    if not enabled():
+        return
+    from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+
+    def rename(request_span: Any, _scope: Any) -> None:
+        name = getattr(request_span, "name", None)
+        if name and request_span.is_recording():
+            request_span.update_name(f"http.{name}")
+
+    FastAPIInstrumentor.instrument_app(
+        app,
+        server_request_hook=rename,
+        tracer_provider=_state.tracer_provider,
+        exclude_spans=["send", "receive"],
+    )
