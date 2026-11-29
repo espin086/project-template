@@ -88,3 +88,18 @@ def test_built_with_logos_match_real_tooling() -> None:
             assert needle in target.read_text(), f"{name}: {needle!r} not in {path}"
     if not (ROOT / "deploy").exists():
         assert "Terraform" not in names
+
+
+def test_scorecard_badge_only_with_workflow() -> None:
+    workflow = ROOT / ".github" / "workflows" / "scorecard.yml"
+    assert workflow.exists()
+    text = workflow.read_text()
+    assert "github.event.repository.private" in text, "must skip itself while private"
+    assert "publish_results: true" in text
+    # The README carries no badge before a result is published, so none without the workflow.
+    assert "securityscorecards" not in README or workflow.exists()
+    releasing = (ROOT / "docs" / "RELEASING.md").read_text()
+    assert (
+        "api.securityscorecards.dev/projects/github.com/espin086/project-template/badge"
+        in releasing
+    )

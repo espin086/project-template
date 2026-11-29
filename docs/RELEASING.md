@@ -52,6 +52,17 @@ pull request on your tap. It never pushes to the tap's default branch.
    `publish-brew` job is skipped and the release is unaffected.
 5. Merge the tap's pull request after each release.
 
+## Scorecard badge (after the repository is public)
+
+`scorecard.yml` skips itself while the repository is private. Once it is public and the workflow
+has run once on `main`, add this line to the badge row of `README.md`, after the license badge:
+
+```markdown
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/espin086/project-template/badge)](https://scorecard.dev/viewer/?uri=github.com/espin086/project-template)
+```
+
+A badge before the first published result shows an error, so it is not in the README yet.
+
 ## Dry run
 
 `Actions > Release > Run workflow > testpypi` publishes the current version to TestPyPI

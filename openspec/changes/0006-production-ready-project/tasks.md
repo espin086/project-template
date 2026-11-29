@@ -110,7 +110,7 @@ Waves A and D need no other change. Wave B needs 0005. Wave C needs 0003 and 000
       `::test_built_with_logos_match_real_tooling`; two theme screenshots in the pull request.
 - [x] **D3. Rename covers the README.** Banner text, badge URLs, button URLs, alt text.
       Test: `tests/test_rename.py::test_readme_badges_and_banner_follow_the_rename`.
-- [ ] **D4. Scorecard workflow.** Added now, badge shown only once the repository is public.
+- [x] **D4. Scorecard workflow.** Added now, badge shown only once the repository is public.
       Test: `tests/test_readme.py::test_scorecard_badge_only_with_workflow`.
 
 ## Wave E: publication (maintainer; last)

@@ -7,6 +7,8 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- `scorecard.yml` (OpenSSF Scorecard) runs weekly and on `main` once the repository is public. The README
+  badge line is in `docs/RELEASING.md` and is added after the first published result.
 - `scripts/rename.py` is tested to carry the new name and `--owner` through the README badges, the
   coverage endpoint URL, the banner text and the image alt text.
 - README opens with an SVG banner, one sentence, live status badges (CI, coverage, CodeQL, license),
