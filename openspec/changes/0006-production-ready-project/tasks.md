@@ -17,7 +17,7 @@ Waves A and D need no other change. Wave B needs 0005. Wave C needs 0003 and 000
       `pre-push`, add `make hooks`, run `pre-commit run --all-files` in CI.
       Test: `tests/test_hooks.py::test_hook_inventory_matches_design`,
       `::test_every_hook_is_pinned`, `::test_slow_hooks_run_at_push`.
-- [ ] **A3. CODEOWNERS, issue forms, pull request template.** Area lines, `plan` and
+- [x] **A3. CODEOWNERS, issue forms, pull request template.** Area lines, `plan` and
       `incident` forms, blank issues off, the new template line.
       Test: `tests/test_repo_files.py::test_codeowners_has_default_and_area_owners`,
       `::test_issue_forms_are_valid_and_complete`, `::test_pr_template_sections`.

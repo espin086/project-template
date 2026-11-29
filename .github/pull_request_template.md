@@ -22,6 +22,11 @@
 
 <!-- Exact commands, outcomes, and steps the maintainer can reproduce. Name skipped checks and why. -->
 
+## Observability and deploy impact
+
+<!-- New or changed spans, metrics, logs, environment variables, ports, images or infrastructure.
+N/A + reason when none. -->
+
 ## Risks and rollback
 
 <!-- Migrations, compatibility, operational risk and recovery; N/A + reason for simple docs. -->

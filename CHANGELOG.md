@@ -7,6 +7,9 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+- CODEOWNERS lists each area (`.github/`, `deploy/`, `openspec/`, the telemetry module). New issue forms
+  `plan` and `incident`; the pull request template asks for observability and deploy impact.
+  `scripts/rename.py` takes `--owner <github-login>` to set the owner everywhere.
 - Pre-commit now also checks shell (`shellcheck`), the lock file, workflows and issue forms
   (`check-jsonschema`), changed OpenSpec folders, relative Markdown links and Terraform under
   `deploy/`. Hooks are pinned; `mypy` and `tflint` run at push. `make hooks` runs every stage and CI
