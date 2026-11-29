@@ -40,6 +40,7 @@ Each row has a command that proves it, run from a checkout after `make install`.
 | CLI | Typer command line | `uv run project-template hello JJ` |
 | HTTP API | FastAPI adapter, loopback by default | `uv run project-template serve`, then `curl -s http://127.0.0.1:8000/healthz` |
 | MCP server | One tool per public function, over stdio | `uv run pytest tests/mcp_server -q` |
+| Terminal UI | Textual app with one dark and one light house theme ([practices and colors](docs/TUI.md)) | `uv run project-template tui` |
 | Tracing | OpenTelemetry spans and metrics, off until an endpoint is set | [QUICKSTART stage 3](QUICKSTART.md) |
 | Quality gate | lint, types, tests with a coverage floor, OpenSpec validation | `make check` |
 | Release | PyPI, Docker Hub, GHCR and a GitHub release from a version bump | [release runbook](docs/runbooks/release.md) |
@@ -57,7 +58,7 @@ as a container image.
 ## Install a project built from this template
 
 Replace `project-template` with the project's name. The adapters are optional extras: `api`
-for `serve` (FastAPI and uvicorn), `mcp` for `mcp` (the MCP server), `all` for both. Without
+for `serve` (FastAPI and uvicorn), `mcp` for `mcp` (the MCP server), `tui` for `tui` (the terminal UI), `all` for all three. Without
 an extra the command exits 3 and prints the install line.
 
 | Path | Command | Works |

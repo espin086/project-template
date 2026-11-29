@@ -31,9 +31,11 @@ FORBIDDEN_IN_CORE = {
     "project_template.cli",
     "project_template.rest",
     "project_template.mcp_server",
+    "project_template.tui",
     "fastapi",
     "uvicorn",
     "mcp",
+    "textual",
     "opentelemetry",
     "project_template.telemetry",
 }

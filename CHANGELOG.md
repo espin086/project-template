@@ -7,6 +7,16 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+### Added
+
+- Terminal UI: `project-template tui` opens a Textual app over the public API, installed with the new `tui`
+  extra (`all` includes it). `--light` starts in the light theme; Ctrl+T switches. Without the extra the
+  command exits 3 with the install line.
+- Standard colors for terminal screens: `house-dark` and `house-light` in `tui/theme.py`, every text color
+  tested to a 4.5 to 1 contrast ratio. Layout rules in `tui/app.tcss`. Practices and the color table in
+  `docs/TUI.md`.
+- Tracing: one `tui.<action>` span per terminal UI action; `tui` is a new `surface` label on the metrics.
+
 ### Fixed
 
 - The coverage badge publishes on its first run: the job clears the new `badges` branch with `git rm --force`.

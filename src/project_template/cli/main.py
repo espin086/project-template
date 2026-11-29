@@ -79,5 +79,14 @@ def mcp() -> None:
     server.build_server().run("stdio")
 
 
+@app.command()
+def tui(
+    light: bool = typer.Option(False, "--light", help="Start in the light theme."),
+) -> None:
+    """Open the terminal UI (needs the tui extra)."""
+    screen = _need("tui", "project_template.tui.app")
+    screen.build_app(light=light).run()
+
+
 if __name__ == "__main__":
     app()
