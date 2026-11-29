@@ -74,10 +74,10 @@ rejected, a bounded authenticated read, each step printed with its result.
 
 ## Rejected
 
-- **Pulumi / CDK**: fine tools, but the lake seed and sobres already chose Terraform and the
+- **Pulumi / CDK**: fine tools, but the lake seed and an earlier project already chose Terraform and the
   conformance suite is about behaviour, not the IaC language.
 - **Console-created resources**: anything found created by hand is imported or destroyed
-  before acceptance (sobres 0018).
+  before acceptance (an earlier project, change 0018).
 - **Ambient vendor configuration**: reading `CLOUDSDK_CORE_PROJECT` or `AWS_PROFILE` would
   make "not pinned to a project" depend on the operator's shell.
 - **`apply` from CI**: would need long-lived or broadly scoped credentials in the org; the

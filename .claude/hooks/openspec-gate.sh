@@ -9,6 +9,7 @@ case "$rel" in
   src/*|.github/*|.claude/*|Dockerfile|pyproject.toml|compose.yaml) ;;
   *) exit 0 ;;
 esac
+# shellcheck disable=SC2010  # names are change slugs, never odd filenames
 active="$(ls -1 "$root/openspec/changes" 2>/dev/null | grep -v '^archive$')"
 [ -z "$active" ] || exit 0
 echo "Reminder: editing $rel with no active OpenSpec change. pr-gates.yml will fail the PR. Run /propose first or plan to add the skip-openspec label with a reason."

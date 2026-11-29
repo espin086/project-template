@@ -12,7 +12,7 @@ issues are visible to repository readers; the form explicitly excludes confident
 ## Publication
 
 The page is committed for review. No public website is enabled by this change. Both template
-and context lake remain private. For GitHub Pages, first review the exact page and intended
+remain private. For GitHub Pages, first review the exact page and intended
 access, check the account's private-repo Pages entitlement, and configure Pages to use GitHub
 Actions. Copy `templates/github/pages.yml` into `.github/workflows/` after review, configure the
 `github-pages` environment and `PAGES_ENABLED=true`, then dispatch from the default branch.

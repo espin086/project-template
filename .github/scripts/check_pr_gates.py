@@ -1,6 +1,7 @@
 """PR policy gates. Exit 1 with ``::error::`` lines on any failure.
 
-Env: BASE_SHA, HEAD_SHA, PR_TITLE, PR_LABELS (comma-separated), PR_AUTHOR.
+Env: BASE_SHA, HEAD_SHA, PR_TITLE, PR_LABELS (comma-separated), PR_BODY, PR_AUTHOR,
+LINKED_ISSUES (GitHub's closingIssuesReferences count; empty when unavailable).
 
 Gates
 -----
@@ -12,9 +13,14 @@ Gates
 3. version: if src/<pkg>/__about__.py changed, CHANGELOG.md must contain a
    ``## [<new version>]`` heading.
 4. title: Conventional Commits, ``type(scope)?: summary``.
+5. issue: the PR closes a GitHub issue. GitHub's closingIssuesReferences count wins when
+   present (it includes issues linked from the PR sidebar and only counts issues that
+   exist); otherwise the body needs a closing keyword such as ``Closes #12``. ``Refs #12``
+   does not link. No label bypasses it; see .claude/rules/pr-issue-link.md.
 
-Bot authors (``*[bot]``, e.g. Dependabot) skip gates 1, 2 and 4: a dependency bump has no
-spec to write, and the bot cannot add labels or rename itself. Gate 3 still applies.
+Bot authors (``*[bot]``, e.g. Dependabot) skip gates 1, 2, 4 and 5: a dependency bump has no
+spec, changelog line or issue to write, and the bot cannot add labels or rename itself.
+Gate 3 still applies.
 """
 
 from __future__ import annotations
@@ -31,6 +37,11 @@ ABOUT = Path("src/project_template/__about__.py")
 MAJOR_PREFIXES = ("src/", ".github/", ".claude/", "Dockerfile", "pyproject.toml", "compose.yaml")
 TITLE_RE = re.compile(
     r"^(feat|fix|docs|chore|refactor|test|ci|build|perf|spec|release)(\([\w./-]+\))?!?: .+"
+)
+CLOSING_RE = re.compile(
+    r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+"
+    r"(?:[\w.-]+/[\w.-]+#\d+|#\d+|https://github\.com/[\w.-]+/[\w.-]+/issues/\d+)",
+    re.IGNORECASE,
 )
 VERSION_RE = re.compile(r'^__version__\s*=\s*"([^"]+)"', re.M)
 
@@ -57,6 +68,22 @@ def version_at(ref: str) -> str | None:
         return None
     match = VERSION_RE.search(result.stdout)
     return match.group(1) if match else None
+
+
+def issue_link_error(body: str, linked: str) -> str | None:
+    """Gate 5: the failure message, or None when the PR closes an issue."""
+    if linked.strip():
+        if int(linked) > 0:
+            return None
+    elif CLOSING_RE.search(body):
+        return None
+    return (
+        "issue gate: this PR closes no GitHub issue. Every PR, fixes and releases included, "
+        "closes the issue it resolves. Find one with `gh issue list --search <keywords>` or "
+        "create it with `gh issue create`, then add `Closes #<n>` to the PR body (or link it "
+        "from the PR sidebar). A planning PR closes its plan sub-issue. `Refs #<n>` does not "
+        "link. See .claude/rules/pr-issue-link.md."
+    )
 
 
 def main() -> int:
@@ -106,6 +133,13 @@ def main() -> int:
             f"title gate: '{title}' is not Conventional Commits. Use `type(scope): summary` with "
             "type in feat|fix|docs|chore|refactor|test|ci|build|perf|spec|release."
         )
+
+    if not is_bot:
+        issue_error = issue_link_error(
+            os.environ.get("PR_BODY", ""), os.environ.get("LINKED_ISSUES", "")
+        )
+        if issue_error:
+            errors.append(issue_error)
 
     for err in errors:
         print(f"::error::{err}")

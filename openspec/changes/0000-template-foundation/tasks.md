@@ -13,7 +13,7 @@
 
 ## Wave B — release
 
-- [x] **B1. Release decision** — `check_release.py` (from sobres); test: `tests/test_release_script.py`.
+- [x] **B1. Release decision** — `check_release.py` (from an earlier project); test: `tests/test_release_script.py`.
 - [x] **B2. Release workflow** — PyPI, Docker Hub + GHCR, GitHub release with CHANGELOG notes;
       test: `tests/test_changelog_section.py`.
 - [x] **B3. Docker** — multi-stage `Dockerfile`, `.dockerignore`, `compose.yaml`; verified by

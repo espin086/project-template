@@ -23,19 +23,18 @@ jobs:
     name: Lint and format
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: pyproject.toml
-      - run: pip install -e ".[dev]"
+          enable-cache: true
+      - run: uv sync --locked --all-extras
       - name: Verify shared agent links
         run: bash scripts/check-agent-links.sh
       - name: ruff check
-        run: ruff check --output-format=github .
+        run: uv run ruff check --output-format=github .
       - name: ruff format
-        run: ruff format --check --diff .
+        run: uv run ruff format --check --diff .
 
       - name: Lint GitHub Actions workflows
         # A bad expression fails a run with zero jobs and no log. Catch it here.
@@ -48,23 +47,47 @@ jobs:
           ./actionlint -color
 
       - name: Lint Dockerfile
-        uses: hadolint/hadolint-action@v3.5.0
+        uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
         with:
           dockerfile: Dockerfile
           failure-threshold: warning
+
+  hooks:
+    name: Pre-commit hooks
+    runs-on: ubuntu-latest
+    env:
+      # A push to main would trip no-commit-to-branch; the branch rule is enforced by protection.
+      SKIP: no-commit-to-branch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: "22"
+      - run: uv sync --locked --all-extras
+      - name: Install the OpenSpec CLI used by the hook
+        run: npm install --global @fission-ai/openspec@1
+      - name: Commit-stage hooks on every file
+        run: uv run pre-commit run --all-files --hook-stage pre-commit --show-diff-on-failure
+      - name: Push-stage hooks on every file
+        run: uv run pre-commit run --all-files --hook-stage pre-push --show-diff-on-failure
 
   typecheck:
     name: Type check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: pyproject.toml
-      - run: pip install -e ".[dev]"
-      - run: mypy
+          enable-cache: true
+      - run: uv sync --locked --all-extras
+      - run: uv run mypy
 
   test:
     name: Test ${{ matrix.python-version }} on ${{ matrix.os }}
@@ -78,29 +101,52 @@ jobs:
           - os: macos-latest
             python-version: "3.12"
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: ${{ matrix.python-version }}
-          cache: pip
-          cache-dependency-path: pyproject.toml
-      - run: pip install -e ".[dev]"
+          enable-cache: true
+      - run: uv sync --locked --all-extras
       - name: pytest
-        run: pytest -m "not network" --cov --cov-report=xml --cov-report=term-missing --cov-fail-under=85
+        run: uv run pytest -m "not network" --cov --cov-report=xml --cov-report=term-missing --cov-fail-under=85
       - name: Upload coverage
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: coverage-xml
           path: coverage.xml
           if-no-files-found: error
 
+  quickstart:
+    name: Quickstart stages 1 and 2
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Stage 1, create (a renamed local clone)
+        run: |
+          git clone --local "$GITHUB_WORKSPACE" "$RUNNER_TEMP/my-project"
+          cd "$RUNNER_TEMP/my-project"
+          python scripts/rename.py my-project
+          uv sync --locked --all-extras
+          test "$(uv run my-project --version)" = "$(uv run python -c 'import my_project; print(my_project.__version__)')"
+      - name: Stage 2, run locally
+        working-directory: ${{ runner.temp }}/my-project
+        run: |
+          test "$(uv run my-project hello JJ)" = "Hello, JJ."
+          uv run my-project serve --port 8000 &
+          for _ in $(seq 1 20); do curl -sf http://127.0.0.1:8000/healthz && break; sleep 1; done
+          test "$(curl -s http://127.0.0.1:8000/healthz)" = '{"status":"ok"}'
+
   spec:
     name: OpenSpec validates
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: "22"
       - name: openspec validate
@@ -110,17 +156,15 @@ jobs:
     name: Build and verify distributions
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: pyproject.toml
-      - run: pip install build twine
-      - run: python -m build
-      - run: twine check --strict dist/*
+          enable-cache: true
+      - run: uv build
+      - run: uvx twine check --strict dist/*
       - name: Install the built wheel in a clean environment
         run: |
           python -m venv /tmp/smoke
@@ -129,24 +173,49 @@ jobs:
           /tmp/smoke/bin/project-template --version
           /tmp/smoke/bin/python -c "import project_template; print(project_template.__version__)"
       - name: Confirm the sdist builds a wheel
-        run: |
-          python -m venv /tmp/sdist
-          /tmp/sdist/bin/pip install --upgrade pip build
-          /tmp/sdist/bin/pip wheel --no-deps -w /tmp/sdist-out dist/*.tar.gz
-      - uses: actions/upload-artifact@v7
+        run: uv build --wheel --out-dir /tmp/sdist-out dist/*.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: dist
           path: dist/
           if-no-files-found: error
 
+  lock-check:
+    name: Lockfile is current
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: uv lock --check
+        run: uv lock --check
+
+  install-smoke:
+    name: Install the wheel with uv tool
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.12"
+      - run: uv build --wheel
+      - name: uv tool install in a clean home
+        run: |
+          HOME="$(mktemp -d)"
+          export HOME
+          export UV_TOOL_DIR="$HOME/tools" UV_TOOL_BIN_DIR="$HOME/bin"
+          uv tool install --force dist/*.whl
+          "$HOME/bin/project-template" --version
+
   docker:
     name: Build and smoke-test image
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: docker/setup-buildx-action@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
       - name: Build (not pushed)
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
           load: true
@@ -159,7 +228,7 @@ jobs:
       - name: Smoke test
         run: docker run --rm "ci/project-template:${{ github.sha }}" --version
       - name: Scan image for known vulnerabilities
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ci/project-template:${{ github.sha }}
           format: table
@@ -171,23 +240,23 @@ jobs:
     name: Dependency audit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: pyproject.toml
-      - run: pip install -e ".[dev]"
-      - name: Resolve the dependency tree
-        run: pip freeze --exclude-editable > requirements-audit.txt
+          enable-cache: true
+      - run: uv sync --locked --all-extras
+      - name: Export the locked dependency tree
+        # The image installs --no-dev --all-extras from the lock; audit exactly that.
+        run: uv export --locked --no-dev --all-extras --no-emit-project --no-hashes -o requirements-audit.txt
       - name: pip-audit
         # A known vulnerability blocks merge and release. To ship past an
         # unfixable transitive advisory add `--ignore-vuln <ID>` with a comment.
-        run: pip-audit --strict --progress-spinner=off -r requirements-audit.txt
+        run: uv run pip-audit --strict --progress-spinner=off --disable-pip --no-deps -r requirements-audit.txt
       - name: ruff security rules (bandit subset)
-        run: ruff check --select S --output-format=github src
+        run: uv run ruff check --select S --output-format=github src
       - name: gitleaks (history scan for committed secrets)
         env:
           GITLEAKS_VERSION: "8.21.2"
@@ -202,7 +271,7 @@ jobs:
   all-green:
     name: All checks passed
     if: always()
-    needs: [lint, typecheck, test, spec, build, docker, security]
+    needs: [lint, hooks, typecheck, test, quickstart, spec, lock-check, build, install-smoke, docker, security]
     runs-on: ubuntu-latest
     steps:
       - name: Fail if any dependency did not succeed
