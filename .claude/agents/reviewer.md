@@ -17,4 +17,5 @@ VERDICT: PASS|WARN|BLOCK
 path:line: severity: problem. fix. (lake: context-lake/<page>, if present | spec: openspec/changes/<slug>/...)
 ```
 
+Severity is Must fix, Should fix or Consider (`.claude/skills/review-pr/templates/review-comment.md`).
 No praise, no restating the diff, no style nits ruff already covers. Under 40 lines.

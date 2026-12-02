@@ -18,6 +18,22 @@
 - Size exception: <!-- explain atomicity if >~300 hand-written changed lines or >3 tasks; otherwise N/A -->
 - Dependencies / merge order: <!-- especially stacked PRs -->
 
+## Where to look hardest
+
+| Risk | Component | Why it matters | What to check |
+|---|---|---|---|
+| High | | | |
+| Medium | | | |
+| Low | | | |
+
+<sub>High: security, data loss or a write outside the machine. Medium: behavior users will notice. Low: contained and easy to undo. Delete the rows that do not apply.</sub>
+
+## Decisions to discuss
+
+| Decision | What I chose | The alternative | Why it may need a second opinion |
+|---|---|---|---|
+| | | | |
+
 ## Validation and hands-on review
 
 <!-- Exact commands, outcomes, and steps the maintainer can reproduce. Name skipped checks and why. -->
@@ -31,7 +47,15 @@ N/A + reason when none. -->
 
 <!-- Migrations, compatibility, operational risk and recovery; N/A + reason for simple docs. -->
 
+## Self-review
+
+<!-- Paste the output of `python3 scripts/self_review.py render <review.json>` here, replacing
+this comment. It starts with a `self-review:v1` marker line that PR gate 6 reads. How to run the
+review: .claude/rules/self-review-before-push.md -->
+
 ## Checklist
+
+- [ ] The branch was reviewed locally before the push, findings were fixed locally, and the Self-review section above is the rendered result
 
 - [ ] The body says `Closes #<issue>`, and that issue defines the problem and acceptance criteria
 - [ ] Planning PR contains no application feature implementation

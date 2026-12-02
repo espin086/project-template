@@ -40,6 +40,10 @@ openspec new change <slug>   # start a change (or /propose)
   No issue yet? Create it first (`gh issue create`). A planning PR closes its `Plan:`
   sub-issue. `.claude/hooks/pr-issue-link.sh` (Claude and `.codex/hooks.json`) and PR gate 5
   enforce it. Why: `.claude/rules/pr-issue-link.md`.
+- Branch names carry the issue number (`feat/12-slug`; `gh issue develop <n> --checkout`).
+  Before any push or PR: review the branch locally (`review-pr self`), fix the findings locally,
+  record the verdict. Git pre-push, `.claude/hooks/` (Claude, `.codex/hooks.json`) and PR gate 6
+  enforce it. Rules: `.claude/rules/issue-linked-branch.md`, `self-review-before-push.md`.
 - Planned with change 0003: every setting is declared once in `settings.py`; `doctor` checks it
   and every failing line carries its fix (`.claude/rules/settings-and-doctor.md`).
 - Planned with change 0004: the CLI may deploy cloud infrastructure (GCP or AWS), only securely

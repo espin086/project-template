@@ -1,0 +1,34 @@
+{
+  "mode": "self",
+  "pr": {"head_sha": "<full sha of HEAD; `self_review.py init` fills it>", "base": "origin/main"},
+  "issue": "#12 Failed exports are never retried",
+  "summary": "The retry matches the plan and three of four acceptance criteria. Two blocking problems found in self-review were fixed before the push; one metric is still missing and is listed below.",
+  "checks": [
+    {"id": "issue", "status": "attention", "note": "No acceptance criterion for the maximum number of retries"},
+    {"id": "plan", "status": "pass", "note": "Planning PR #13 is merged; tasks 2.1 to 2.3 are ticked"},
+    {"id": "scenarios", "status": "attention", "note": "3 of 4 scenarios implemented; the metric scenario is open"},
+    {"id": "tests", "status": "pass", "note": "Each implemented scenario has a test that names it"},
+    {"id": "layering", "status": "pass", "note": "core/ imports no I/O; tests/architecture passes"},
+    {"id": "security", "status": "pass", "note": "No secrets; payload masked before logging"},
+    {"id": "docs", "status": "pass", "note": "CHANGELOG [Unreleased] has the line; README still true"},
+    {"id": "lake", "status": "na", "note": "The project has no lake pages"},
+    {"id": "validation", "status": "pass", "note": "make check green on the reviewed commit"}
+  ],
+  "findings": [
+    {
+      "severity": "Should fix",
+      "title": "Retry count is not emitted as a metric",
+      "where": "src/project_template/core/export.py:102",
+      "fix": "Increment export_retries_total on each retry. Left open: tracked in #14."
+    }
+  ],
+  "fixed": [
+    "Invoice payload is now masked before it is logged",
+    "A blank export id raises ValueError instead of retrying forever"
+  ],
+  "validation": [
+    {"command": "make check", "result": "pass: 212 tests, coverage 93%, ruff and mypy clean"}
+  ],
+  "not_checked": ["Docker image build: Docker is not running on this machine"],
+  "accepted": false
+}

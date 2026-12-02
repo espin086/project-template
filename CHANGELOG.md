@@ -17,6 +17,15 @@ PyPI publishes that version (see `docs/RELEASING.md`).
   `docs/TUI.md`.
 - Tracing: one `tui.<action>` span per terminal UI action; `tui` is a new `surface` label on the metrics.
 
+- Local review before push: `scripts/self_review.py` records a self-review verdict for the exact commit,
+  and a git pre-push hook refuses a push without a passing one. Claude and Codex are stopped by the same
+  check before `git push` and `gh pr create`. PR gate 6 requires the rendered Self-review section in the
+  PR body (`skip-self-review` label for a maintainer exception).
+- Branch names carry the issue number: enforced for Claude and Codex at branch creation and for everyone at push.
+- Review templates: a finding and review-body format with Must fix, Should fix and Consider, and risk and
+  decision tables in the pull request template.
+- A pre-commit hook refuses database files.
+
 ### Fixed
 
 - The coverage badge publishes on its first run: the job clears the new `badges` branch with `git rm --force`.
