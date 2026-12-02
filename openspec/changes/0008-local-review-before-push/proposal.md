@@ -74,6 +74,9 @@ tracked in change 0002 and issue #3.
 
 - A contributor without an agent fills `review.json` by hand. `self_review.py init` writes the
   blank file and the skill lists the steps; this is slower than an agent run, by design.
+- pre-commit hands a hook the first branch of a push only. A push of several branches at once
+  checks the first; the agent hook refuses such a push, and a person is told to push one branch
+  per command.
 - `SKIP=pre-push-gate` and `--no-verify` bypass the local hook. Gate 6 still fails the pull
   request, and the maintainer sees the missing section.
 - Pull requests already open fail gate 6 until their body has the section or the maintainer adds

@@ -213,6 +213,7 @@ def test_gate5_trusts_githubs_count_over_the_body(repo: Path) -> None:
     assert missing[0] == 1 and "issue gate" in missing[1]
 
 
+# Scenario: A pull request without a passing Self-review section fails gate 6
 def test_body_without_a_self_review_section_fails(repo: Path) -> None:
     base = git(repo, "rev-parse", "HEAD")
     (repo / "README.md").write_text("x\n")
@@ -220,6 +221,7 @@ def test_body_without_a_self_review_section_fails(repo: Path) -> None:
     code, out = run(repo, base, head, reviewed=False)
     assert code == 1
     assert "self-review gate" in out
+    assert "scripts/self_review.py render" in out and "skip-self-review" in out
 
 
 def test_a_failed_self_review_does_not_pass_the_gate(repo: Path) -> None:

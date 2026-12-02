@@ -128,11 +128,24 @@ def test_must_fix_finding_or_failed_check_records_fail(repo: Path) -> None:
     assert tool(repo, "record", str(write_review(repo, findings=[SHOULD]))).returncode == 0
 
 
+# Scenario: A check nobody could do does not pass
+def test_a_check_left_unknown_records_fail_even_with_a_note(repo: Path) -> None:
+    checks = [{"id": i, "status": "unknown", "note": "not looked at"} for i in CHECK_IDS]
+    done = tool(repo, "record", str(write_review(repo, checks=checks)))
+    assert done.returncode == 1
+    assert "recorded fail" in done.stdout
+    assert tool(repo, "status").returncode == 1
+    checks = [{"id": i, "status": "na", "note": "no lake pages"} for i in CHECK_IDS]
+    checks[0] = {"id": "issue", "status": "attention", "note": "one criterion is vague"}
+    assert tool(repo, "record", str(write_review(repo, checks=checks))).returncode == 0
+
+
 # Scenario: Only a person's acceptance records a review with a Must fix finding
 def test_accept_needs_the_accepted_field_set_in_the_review(repo: Path) -> None:
     refused = tool(repo, "record", str(write_review(repo, findings=[MUST])), "--accept")
     assert refused.returncode == 1
     assert '"accepted": true' in refused.stdout
+    assert tool(repo, "status").returncode == 1  # nothing was recorded
     path = write_review(repo, findings=[MUST], accepted=True)
     assert tool(repo, "record", str(path)).returncode == 1  # the flag is needed too
     assert tool(repo, "record", str(path), "--accept").returncode == 0
@@ -164,6 +177,21 @@ def test_every_check_needs_an_answer_and_validation_a_result(repo: Path) -> None
     assert tool(repo, "record", str(write_review(repo, mode="pr"))).returncode == 1
 
 
+# Scenario: A malformed review file is refused with a message, not a traceback
+def test_malformed_review_files_fail_with_a_message(repo: Path) -> None:
+    bad = repo.parent / "bad.json"
+    for text in ("{not json", "[]", '{"mode": "self", "checks": [1], "findings": null}'):
+        bad.write_text(text)
+        done = tool(repo, "record", str(bad))
+        assert done.returncode == 1, text
+        assert "FAIL" in done.stdout and "Traceback" not in done.stderr, text
+    missing = tool(repo, "record", str(repo.parent / "nope.json"))
+    assert missing.returncode == 1 and "Traceback" not in missing.stderr
+    assert tool(repo, "record", "--accept").returncode == 2  # a flag is not a path
+    flag_first = tool(repo, "record", "--accept", str(write_review(repo, accepted=True)))
+    assert flag_first.returncode == 0, flag_first.stdout
+
+
 # Scenario: The blank review lists every check and cannot pass as written
 def test_init_writes_a_blank_review_that_cannot_pass_as_is(repo: Path) -> None:
     done = tool(repo, "init")
@@ -180,13 +208,19 @@ def test_render_prints_the_marker_checks_findings_and_fixes(repo: Path) -> None:
     sys.path.insert(0, str(REPO_ROOT / ".github" / "scripts"))
     from check_pr_gates import SELF_REVIEW_RE
 
+    unrecorded = tool(repo, "render", str(write_review(repo, findings=[SHOULD])))
+    assert unrecorded.returncode == 1 and "record this review first" in unrecorded.stdout
+    assert tool(repo, "record", str(write_review(repo, findings=[SHOULD]))).returncode == 0
     out = tool(repo, "render", str(write_review(repo, findings=[SHOULD]))).stdout
     assert SELF_REVIEW_RE.search(out.splitlines()[0])
     assert "## Self-review before push: passed" in out
     assert out.count("| ✅ |") == len(CHECK_IDS)
     assert "No metric" in out and "`src/x.py:9`" in out
     assert "Blank ids now raise" in out and "`make check`: pass" in out
-    failed = tool(repo, "render", str(write_review(repo, findings=[MUST]))).stdout
+    # The section says what was recorded: "accepted" in the file alone is not an acceptance.
+    claimed = write_review(repo, findings=[MUST], accepted=True)
+    assert tool(repo, "record", str(claimed)).returncode == 1
+    failed = tool(repo, "render", str(claimed)).stdout
     assert "verdict=fail" in failed
     assert not SELF_REVIEW_RE.search(failed)
 
@@ -213,8 +247,13 @@ def test_push_gate_needs_an_issue_number_in_the_branch_name(repo: Path) -> None:
     refused = push_gate(repo, "feat/retry")
     assert refused.returncode == 1
     assert "no issue number" in refused.stderr
+    assert "<type>/<issue>-<slug>" in refused.stderr
     assert push_gate(repo, "main").returncode == 1
-    assert push_gate(repo, "release/1.2.0").returncode == 0
+    assert push_gate(repo, "release/1.2.0").returncode == 0  # exempt from the name check only
+    (repo / "f").write_text("x")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", "unreviewed release commit")
+    assert push_gate(repo, "release/1.2.0").returncode == 1
 
 
 # Scenario: A hook run that is not a push is skipped
@@ -253,10 +292,24 @@ def test_agent_hook_blocks_push_and_pr_until_the_review_is_recorded(repo: Path) 
         assert "no self-review recorded" in reason, command
         assert "self-review-before-push.md" in reason
     for command in (
+        "git -c color.ui=never push",
+        "git --no-pager push origin feat/12-retry",
+        "if true; then git push; fi",
+        "git push origin HEAD:feat/12-retry",
+    ):
+        assert "no self-review recorded" in hook("pr-preflight-gate.sh", repo, command), command
+    for command in ("git push --all", "git push origin feat/12-retry feat/13-other"):
+        assert "several branches" in hook("pr-preflight-gate.sh", repo, command), command
+    for command in (
         "git status",
         "echo 'then git push'",
         "git push origin --delete old/3-x",
+        "git push origin :old/3-x",
         "git push --tags",
+        "git push --dry-run",
+        'git commit -m "x; git push soon"',
+        'git commit -m "$(cat <<EOF\nsubject\n\ngit push later\nEOF\n)"',
+        "cat > notes.md <<EOF\nrun\ngit push\ngh pr create\nEOF",
     ):
         assert hook("pr-preflight-gate.sh", repo, command) == "", command
     assert tool(repo, "record", str(write_review(repo))).returncode == 0
@@ -271,6 +324,9 @@ def test_agent_hook_blocks_a_new_branch_without_an_issue_number(repo: Path) -> N
         "git checkout -b retry",
         "git fetch && git branch fix/retry",
         "git -C /tmp/x switch --create docs/readme",
+        "git switch --create=docs/readme",
+        "git worktree add -b retry ../wt",
+        "git branch -f retry main",
     ):
         assert "no GitHub issue number" in hook("branch-issue-link.sh", repo, command), command
     for command in (
@@ -281,18 +337,30 @@ def test_agent_hook_blocks_a_new_branch_without_an_issue_number(repo: Path) -> N
         "git switch -c release/1.2.0",
         "git branch -d feat/retry",
         "git branch --list",
+        "git branch -u origin/foo",
+        "git branch --contains abc123",
+        "git branch -a --no-merged develop",
+        'git commit -m "a; git branch foo"',
     ):
         assert hook("branch-issue-link.sh", repo, command) == "", command
 
 
 # Scenario: Codex runs the same pull request hooks as Claude
 def test_codex_and_claude_run_the_same_pull_request_hooks() -> None:
-    names = ("branch-issue-link.sh", "pr-preflight-gate.sh", "pr-issue-link.sh")
-    codex = (REPO_ROOT / ".codex" / "hooks.json").read_text()
-    claude = (REPO_ROOT / ".claude" / "settings.json").read_text()
+    names = ["branch-issue-link.sh", "pr-preflight-gate.sh", "pr-issue-link.sh"]
+    codex = json.loads((REPO_ROOT / ".codex" / "hooks.json").read_text())
+    claude = json.loads((REPO_ROOT / ".claude" / "settings.json").read_text())
+
+    def scripts(config: dict[str, object]) -> list[str]:
+        # Hook script names run before a tool call, in order.
+        groups = config["hooks"]["PreToolUse"]  # type: ignore[index]
+        commands = [h["command"] for g in groups for h in g["hooks"]]
+        return [c.rsplit("/", 1)[-1] for c in commands]
+
+    assert scripts(codex) == names
+    assert [s for s in scripts(claude) if s in names] == names
     for name in names:
         assert (HOOKS / name).is_file()
-        assert name in codex and name in claude, name
     config = (REPO_ROOT / ".pre-commit-config.yaml").read_text()
     assert "bash scripts/pre_push_gate.sh" in config
 

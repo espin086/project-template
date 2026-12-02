@@ -17,6 +17,11 @@ directory, and `status` SHALL exit 0 only for a commit whose verdict is `pass` o
 - **THEN** `record` SHALL write the verdict `fail` and exit 1
 - **AND** a review with only Should fix findings SHALL record `pass`
 
+#### Scenario: A check nobody could do does not pass
+- **WHEN** a check has the status `unknown`, with or without a note
+- **THEN** `record` SHALL write the verdict `fail`
+- **AND** `na` and `attention` with a note SHALL NOT block
+
 #### Scenario: Only a person's acceptance records a review with a Must fix finding
 - **WHEN** `record --accept` runs on a review that does not say `"accepted": true`
 - **THEN** it SHALL exit 1 and record nothing
@@ -32,16 +37,22 @@ directory, and `status` SHALL exit 0 only for a commit whose verdict is `pass` o
   validation run, or is not in self mode
 - **THEN** `record` SHALL exit 1 and name what is missing
 
+#### Scenario: A malformed review file is refused with a message, not a traceback
+- **WHEN** the review file is missing, is not JSON, is not an object, or holds lists of the wrong shape
+- **THEN** `record` SHALL print a `FAIL` line and exit 1
+- **AND** `--accept` SHALL be read as a flag wherever it appears
+
 #### Scenario: The blank review lists every check and cannot pass as written
 - **WHEN** `init` runs
 - **THEN** it SHALL write a review file for `HEAD` inside the git directory with every check
 - **AND** `record` SHALL refuse that file until it is filled in
 
 #### Scenario: The rendered section carries the marker the PR gate reads
-- **WHEN** `render` runs on a passing review
+- **WHEN** `render` runs on a review that was recorded as passing
 - **THEN** its first line SHALL be a `self-review:v1` marker with the commit and the verdict
 - **AND** the output SHALL list every check, the open findings, what was fixed and the validation run
-- **AND** a failing review SHALL render a marker that the PR gate does not accept
+- **AND** it SHALL print the recorded verdict, refuse a review that was not recorded, and
+  render a failed record with a marker that the PR gate does not accept
 
 ### Requirement: A branch is pushed only after a passing self-review
 
@@ -60,7 +71,7 @@ commit has no passing verdict.
 #### Scenario: A branch with no issue number is refused at push
 - **WHEN** the pushed branch is `feat/retry`
 - **THEN** the hook SHALL exit 1 and name the branch form
-- **AND** `release/*` SHALL be exempt and `main` SHALL be refused
+- **AND** `release/*` SHALL be exempt from the name check only and `main` SHALL be refused
 
 #### Scenario: A hook run that is not a push is skipped
 - **WHEN** the hook runs with no pushed ref, as under `make hooks` and in CI, or for a tag
@@ -75,12 +86,14 @@ take, a new branch with no issue number and a push or new pull request with no p
 - **WHEN** an agent pushes a branch or opens a pull request and `HEAD` has no passing verdict
 - **THEN** the hook SHALL deny the call and give the steps to review, fix and record
 - **AND** it SHALL allow the call once the verdict is recorded, and SHALL ignore a branch
-  delete, a tag push and text that only mentions the command
+  delete, a tag push, a dry run and text that only mentions the command
+- **AND** it SHALL deny a push of several branches at once
 
 #### Scenario: An agent cannot create a branch with no issue number
 - **WHEN** an agent creates `feat/retry` with `git switch -c`, `git checkout -b` or `git branch`
 - **THEN** the hook SHALL deny the call
-- **AND** it SHALL allow a name with an issue number, `release/*`, and a switch, delete or list
+- **AND** it SHALL allow a name with an issue number, `release/*`, and a switch, delete, list
+  or query
 
 #### Scenario: Codex runs the same pull request hooks as Claude
 - **WHEN** the repository is opened in Codex

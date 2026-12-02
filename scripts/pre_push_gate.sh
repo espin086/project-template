@@ -3,6 +3,8 @@
 #   1. its name carries the issue number (feat/12-slug), and
 #   2. a local self-review passed for the exact commit being pushed.
 # Applies to people, Claude and Codex alike, because it runs in git, not in an agent.
+# Limit: pre-commit hands a hook the first branch of a push only, so push one branch per
+# command. A push of several branches at once checks the first and lets the rest through.
 # Rules: .claude/rules/issue-linked-branch.md and .claude/rules/self-review-before-push.md.
 #
 # pre-commit sets PRE_COMMIT_REMOTE_BRANCH only for a real push. Under `make hooks` and in CI
@@ -26,10 +28,10 @@ case "$branch" in
   main|master)
     echo "pre-push gate: no direct pushes to $branch. Push a branch and open a pull request." >&2
     exit 1 ;;
-  release/*) exit 0 ;;
 esac
 
-if ! printf '%s' "$branch" | grep -Eq '(^|[/_-])[0-9]+([/_-]|$)'; then
+case "$branch" in release/*) numbered=1 ;; *) numbered=0 ;; esac
+if [ "$numbered" = 0 ] && ! printf '%s' "$branch" | grep -Eq '(^|[/_-])[0-9]+([/_-]|$)'; then
   echo "pre-push gate: branch '$branch' has no issue number in its name." >&2
   echo "  Name it <type>/<issue>-<slug> (git branch -m feat/12-short-slug), or start from the" >&2
   echo "  issue: gh issue develop <n> --checkout. See .claude/rules/issue-linked-branch.md." >&2

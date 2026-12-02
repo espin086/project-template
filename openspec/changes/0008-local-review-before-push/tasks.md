@@ -6,6 +6,8 @@ proves it. Tests are in `tests/test_self_review.py` unless a file is named.
 - [x] **1. The record.** `scripts/self_review.py` with `init`, `record`, `render`, `status`.
       Test: `::test_clean_review_records_pass_and_status_allows_the_commit`,
       `::test_must_fix_finding_or_failed_check_records_fail`,
+      `::test_a_check_left_unknown_records_fail_even_with_a_note`,
+      `::test_malformed_review_files_fail_with_a_message`,
       `::test_accept_needs_the_accepted_field_set_in_the_review`,
       `::test_commit_after_the_review_makes_it_stale`,
       `::test_every_check_needs_an_answer_and_validation_a_result`,

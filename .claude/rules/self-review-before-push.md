@@ -15,10 +15,13 @@ the verdict for the exact commit.
 4. **Fix locally.** Each Must fix finding is fixed and committed, then the review runs again: a
    commit makes the earlier verdict stale. List what was fixed under `fixed`, so the pull request
    shows what the review caught. Should fix findings are fixed or left as named open items.
-5. **Record.** `python3 scripts/self_review.py record <review.json>`. No Must fix finding and no
-   failed check records `pass`. Anything else records `fail` and the push stays blocked.
+5. **Record.** `python3 scripts/self_review.py record <review.json>`. No Must fix finding, and no
+   check that failed or could not be checked (`unknown`), records `pass`. Anything else records
+   `fail` and the push stays blocked.
 6. **Show it.** `python3 scripts/self_review.py render <review.json>` prints the Self-review
-   section. Paste it into the pull request body, where the template says.
+   section with the verdict that was recorded. Paste it into the pull request body, where the
+   template says.
+7. **Push one branch per command.** The gate checks one branch per push.
 
 Findings use three severities. **Must fix**: a demonstrated correctness, security or
 required-process failure. **Should fix**: a material improvement that can be deferred with a
@@ -35,10 +38,15 @@ An agent never sets `accepted` and never passes `--accept` on its own.
 - `scripts/pre_push_gate.sh` runs as a git pre-push hook (installed by `make install`) and
   refuses a push whose commit has no passing record. It runs in git, so it covers people and
   every agent.
+  Limit: pre-commit hands a hook the first branch of a push only, so a push of several
+  branches at once checks the first.
 - `.claude/hooks/pr-preflight-gate.sh` stops Claude and Codex (`.codex/hooks.json`) before
-  `git push` and `gh pr create`, and says what to do.
-- Gate 6 of `.github/scripts/check_pr_gates.py` fails a pull request whose body has no rendered
-  Self-review section with a `pass` or `accepted` verdict. The `skip-self-review` label, with a
+  `git push` and `gh pr create`, says what to do, and refuses a push of several branches at
+  once. It reads the command text, so it is best effort: a push inside a script is caught by
+  the git hook, not here.
+- Gate 6 of `.github/scripts/check_pr_gates.py` fails a pull request whose body has no
+  Self-review marker with a `pass` or `accepted` verdict. It does not compare the reviewed
+  commit with the head of the pull request. The `skip-self-review` label, with a
   reason in the body, is the maintainer's exception. Bots are exempt.
 
 A local record cannot be verified by CI. Gate 6 checks that the author states the review and its

@@ -9,8 +9,9 @@ Usage (from inside the checkout):
 
 `record` writes <git-dir>/pr-preflight/<sha>.json. The pre-push gate (scripts/pre_push_gate.sh)
 and the agent hook (.claude/hooks/pr-preflight-gate.sh) read it before a push or `gh pr create`.
+`render` prints the verdict that was recorded, so the pull request cannot say more than the record.
 
-- No Must fix finding and no failed check: verdict "pass".
+- No Must fix finding, and no check that failed or could not be checked: verdict "pass".
 - Otherwise, with --accept and "accepted": true in review.json: verdict "accepted". Only the
   person who read the findings sets "accepted"; an agent never sets it for them.
 - Otherwise: verdict "fail" and the push stays blocked.
@@ -42,8 +43,10 @@ CHECKS = {
     "validation": "make check",
 }
 MARKS = {"pass": "✅", "attention": "⚠️", "fail": "❌", "na": "➖", "unknown": "❓"}  # noqa: RUF001
+BLOCKING = ("fail", "unknown")  # a check that failed, or that nobody could do
 SEVERITIES = ("Must fix", "Should fix", "Consider")
 PASSING = ("pass", "accepted")
+LISTS = ("checks", "findings", "validation")
 
 
 def git(*args: str) -> str:
@@ -55,12 +58,22 @@ def marker_dir() -> Path:
     return Path(git("rev-parse", "--path-format=absolute", "--git-common-dir")) / MARKER_DIR
 
 
+def rows(review: dict[str, Any], key: str) -> list[dict[str, Any]]:
+    value = review.get(key)
+    return [row for row in value if isinstance(row, dict)] if isinstance(value, list) else []
+
+
 def problems(review: dict[str, Any], head: str) -> list[str]:
     """What stops this review.json from being recorded at all."""
     found = []
     if review.get("mode") != "self":
         found.append('"mode" must be "self"')
-    reviewed = str((review.get("pr") or {}).get("head_sha", ""))
+    for key in LISTS:
+        value = review.get(key, [])
+        if not isinstance(value, list) or len(rows(review, key)) != len(value):
+            found.append(f'"{key}" must be a list of objects')
+    pr = review.get("pr")
+    reviewed = str(pr.get("head_sha", "")) if isinstance(pr, dict) else ""
     if reviewed != head:
         found.append(
             f"the review is of {reviewed[:12] or 'no commit'} but HEAD is {head[:12]}; a commit "
@@ -68,30 +81,30 @@ def problems(review: dict[str, Any], head: str) -> list[str]:
         )
     if not str(review.get("summary", "")).strip():
         found.append('"summary" is empty: say the call in one or two sentences')
-    checks = {c.get("id"): c for c in review.get("checks", [])}
+    checks = {c.get("id"): c for c in rows(review, "checks")}
     for check_id in CHECKS:
         status = (checks.get(check_id) or {}).get("status")
         if status not in MARKS:
             found.append(f'check "{check_id}" needs a status: {", ".join(MARKS)}')
         elif status != "pass" and not str(checks[check_id].get("note", "")).strip():
             found.append(f'check "{check_id}" is {status} and needs a note saying why')
-    for finding in review.get("findings", []):
+    for finding in rows(review, "findings"):
         if finding.get("severity") not in SEVERITIES:
             found.append(f"finding {finding.get('title', '?')!r} needs a severity: {SEVERITIES}")
         for key in ("title", "where", "fix"):
             if not str(finding.get(key, "")).strip():
                 found.append(f"a finding has no {key!r}")
-    if not review.get("validation"):
+    if not rows(review, "validation"):
         found.append('"validation" is empty: list each command run and its real result')
     return found
 
 
 def verdict_of(review: dict[str, Any], accept: bool) -> tuple[str, int, int]:
-    findings = review.get("findings", [])
+    findings = rows(review, "findings")
     must = sum(1 for f in findings if f.get("severity") == "Must fix")
     should = sum(1 for f in findings if f.get("severity") == "Should fix")
-    failed = any(c.get("status") == "fail" for c in review.get("checks", []))
-    if not must and not failed:
+    blocked = any(c.get("status") in BLOCKING for c in rows(review, "checks"))
+    if not must and not blocked:
         return "pass", must, should
     return ("accepted" if accept and review.get("accepted") is True else "fail"), must, should
 
@@ -117,13 +130,22 @@ def cmd_init(argv: list[str], head: str) -> int:
     return 0
 
 
+def recorded(sha: str) -> dict[str, Any]:
+    """The record for a commit, or an empty dict when there is none."""
+    path = marker_dir() / f"{sha}.json"
+    try:
+        record = json.loads(path.read_text(encoding="utf-8")) if sha else {}
+    except (OSError, ValueError):
+        return {}
+    return record if isinstance(record, dict) else {}
+
+
 def cmd_status(argv: list[str], head: str) -> int:
     sha = git("rev-parse", "--verify", "--quiet", f"{argv[0]}^{{commit}}") if argv else head
-    path = marker_dir() / f"{sha}.json"
-    if not sha or not path.is_file():
-        print(f"no self-review recorded for {(sha or (argv[0] if argv else '?'))[:12]}")
+    rec = recorded(sha)
+    if not rec:
+        print(f"no self-review recorded for {(sha or argv[0])[:12]}")
         return 1
-    rec = json.loads(path.read_text(encoding="utf-8"))
     print(
         f"{sha[:12]}: {rec.get('verdict')} ({rec.get('must', 0)} must fix, "
         f"{rec.get('should', 0)} should fix), {rec.get('recorded_at')}"
@@ -132,7 +154,14 @@ def cmd_status(argv: list[str], head: str) -> int:
 
 
 def load(path: str, head: str) -> dict[str, Any] | None:
-    review: dict[str, Any] = json.loads(Path(path).read_text(encoding="utf-8"))
+    try:
+        review = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        print(f"FAIL cannot read {path}: {error}")
+        return None
+    if not isinstance(review, dict):
+        print(f"FAIL {path} must hold one JSON object")
+        return None
     found = problems(review, head)
     for line in found:
         print(f"FAIL {line}")
@@ -154,8 +183,8 @@ def cmd_record(argv: list[str], head: str) -> int:
         "verdict": verdict,
         "must": must,
         "should": should,
-        "base": (review.get("pr") or {}).get("base", ""),
-        "checks": {c["id"]: c["status"] for c in review.get("checks", [])},
+        "base": review["pr"].get("base", ""),
+        "checks": {c["id"]: c["status"] for c in rows(review, "checks")},
         "recorded_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),  # noqa: UP017
     }
     path = marker_dir() / f"{head}.json"
@@ -163,13 +192,16 @@ def cmd_record(argv: list[str], head: str) -> int:
     path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     print(f"recorded {verdict} for {head[:12]} at {path}")
     if verdict == "fail":
-        print("Must fix findings or failed checks are open: fix, commit and review again.")
+        print(
+            "Open: a Must fix finding, or a check that failed or could not be checked. "
+            "Fix, commit and review again."
+        )
     return 0 if verdict in PASSING else 1
 
 
-def table(header: str, rows: list[str]) -> list[str]:
+def table(header: str, body: list[str]) -> list[str]:
     columns = header.count("|") - 1
-    return [header, "|" + "---|" * columns, *rows, ""]
+    return [header, "|" + "---|" * columns, *body, ""]
 
 
 def details(title: str, body: list[str]) -> list[str]:
@@ -180,13 +212,17 @@ def cmd_render(argv: list[str], head: str) -> int:
     review = load(argv[0], head)
     if review is None:
         return 1
-    verdict, must, should = verdict_of(review, review.get("accepted") is True)
-    findings = review.get("findings", [])
+    verdict = str(recorded(head).get("verdict", ""))
+    if not verdict:
+        print("FAIL record this review first: self_review.py record <review.json>")
+        return 1
+    _, must, should = verdict_of(review, False)
+    findings = rows(review, "findings")
     consider = sum(1 for f in findings if f.get("severity") == "Consider")
     title = {"pass": "passed", "accepted": "open findings accepted", "fail": "not passed"}[verdict]
     sha = head[:12]
     out = [
-        f"<!-- self-review:v1 head={head[:12]} verdict={verdict} -->",
+        f"<!-- self-review:v1 head={sha} verdict={verdict} -->",
         f"## Self-review before push: {title}",
         "",
         f"> {str(review['summary']).strip()}",
@@ -196,7 +232,7 @@ def cmd_render(argv: list[str], head: str) -> int:
             [f"| {review.get('issue', '')} | **{must}** | **{should}** | {consider} | `{sha}` |"],
         ),
     ]
-    checks = {c["id"]: c for c in review["checks"]}
+    checks = {c["id"]: c for c in rows(review, "checks")}
     out += table(
         "| | Check | Result |",
         [
@@ -206,34 +242,42 @@ def cmd_render(argv: list[str], head: str) -> int:
     )
     out += ["<sub>" + " · ".join(f"{mark} {name}" for name, mark in MARKS.items()) + "</sub>", ""]
     if findings:
-        rows = [
+        lines = [
             f"| {f['severity']} | {f['title']} | `{f['where']}` | {f['fix']} |" for f in findings
         ]
         out += details(
-            f"Open findings ({len(findings)})", table("| Severity | What | Where | Fix |", rows)
+            f"Open findings ({len(findings)})", table("| Severity | What | Where | Fix |", lines)
         )
-    if review.get("fixed"):
-        fixed = [f"- {line}" for line in review["fixed"]]
-        out += details(f"Fixed during self-review ({len(fixed)})", fixed)
-    runs = [f"- `{v.get('command', '')}`: {v.get('result', '')}" for v in review["validation"]]
+    fixed = review.get("fixed")
+    if isinstance(fixed, list) and fixed:
+        out += details(f"Fixed during self-review ({len(fixed)})", [f"- {line}" for line in fixed])
+    runs = [
+        f"- `{v.get('command', '')}`: {v.get('result', '')}" for v in rows(review, "validation")
+    ]
     out += details("Validation run", runs)
-    if review.get("not_checked"):
-        out += details("Not checked", [f"- {line}" for line in review["not_checked"]])
+    skipped = review.get("not_checked")
+    if isinstance(skipped, list) and skipped:
+        out += details("Not checked", [f"- {line}" for line in skipped])
     print("\n".join(out).rstrip())
     return 0
 
 
 def main(argv: list[str]) -> int:
     commands = {"init": cmd_init, "record": cmd_record, "render": cmd_render, "status": cmd_status}
-    needs_file = {"record", "render"}
-    if not argv or argv[0] not in commands or (argv[0] in needs_file and len(argv) < 2):
+    name = argv[0] if argv else ""
+    # Paths first, flags after, so `record --accept review.json` reads the same as the usage line.
+    rest = [a for a in argv[1:] if not a.startswith("--")] + [
+        a for a in argv[1:] if a.startswith("--")
+    ]
+    has_path = bool(rest) and not rest[0].startswith("--")
+    if name not in commands or (name in ("record", "render") and not has_path):
         print((__doc__ or "").strip())
         return 2
     head = git("rev-parse", "HEAD")
     if not head:
         print("FAIL not inside a git checkout with a commit")
         return 1
-    return commands[argv[0]](argv[1:], head)
+    return commands[name](rest, head)
 
 
 if __name__ == "__main__":
