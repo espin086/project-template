@@ -5,6 +5,16 @@
         "hooks": [
           {
             "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)\"/.claude/hooks/branch-issue-link.sh",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)\"/.claude/hooks/pr-preflight-gate.sh",
+            "timeout": 15
+          },
+          {
+            "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)\"/.claude/hooks/pr-issue-link.sh",
             "timeout": 15
           }
