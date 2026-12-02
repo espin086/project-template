@@ -81,6 +81,19 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+      - id: no-database-files
+        name: no database files
+        description: A database is local working state. Commit the schema and the script, not the file.
+        entry: Database files stay out of git
+        language: fail
+        files: \.(db|sqlite|sqlite3)(-wal|-shm|-journal)?$
+      - id: pre-push-gate
+        name: issue-linked branch and local self-review (real pushes only)
+        entry: bash scripts/pre_push_gate.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
       - id: mypy
         name: mypy (project environment)
         entry: uv run mypy

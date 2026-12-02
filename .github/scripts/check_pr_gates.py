@@ -17,8 +17,11 @@ Gates
    present (it includes issues linked from the PR sidebar and only counts issues that
    exist); otherwise the body needs a closing keyword such as ``Closes #12``. ``Refs #12``
    does not link. No label bypasses it; see .claude/rules/pr-issue-link.md.
+6. self-review: the PR body carries the Self-review section that
+   ``scripts/self_review.py render`` prints, with a ``pass`` or ``accepted`` verdict, unless
+   labelled ``skip-self-review``. See .claude/rules/self-review-before-push.md.
 
-Bot authors (``*[bot]``, e.g. Dependabot) skip gates 1, 2, 4 and 5: a dependency bump has no
+Bot authors (``*[bot]``, e.g. Dependabot) skip gates 1, 2, 4, 5 and 6: a dependency bump has no
 spec, changelog line or issue to write, and the bot cannot add labels or rename itself.
 Gate 3 still applies.
 """
@@ -43,6 +46,7 @@ CLOSING_RE = re.compile(
     r"(?:[\w.-]+/[\w.-]+#\d+|#\d+|https://github\.com/[\w.-]+/[\w.-]+/issues/\d+)",
     re.IGNORECASE,
 )
+SELF_REVIEW_RE = re.compile(r"<!-- self-review:v1 head=[0-9a-f]{7,40} verdict=(pass|accepted) -->")
 VERSION_RE = re.compile(r'^__version__\s*=\s*"([^"]+)"', re.M)
 
 
@@ -140,6 +144,18 @@ def main() -> int:
         )
         if issue_error:
             errors.append(issue_error)
+
+    if (
+        not is_bot
+        and "skip-self-review" not in labels
+        and not SELF_REVIEW_RE.search(os.environ.get("PR_BODY", ""))
+    ):
+        errors.append(
+            "self-review gate: the PR body has no passing Self-review section. Review the branch "
+            "locally, fix what it finds, then paste the output of `python3 scripts/self_review.py "
+            "render <review.json>` under `## Self-review`, or add the `skip-self-review` label "
+            "with a reason. See .claude/rules/self-review-before-push.md."
+        )
 
     for err in errors:
         print(f"::error::{err}")

@@ -14,6 +14,9 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = REPO_ROOT / ".github" / "scripts" / "check_pr_gates.py"
 
 
+REVIEWED = "<!-- self-review:v1 head=0123456789ab verdict=pass -->"
+
+
 def git(repo: Path, *args: str) -> str:
     return subprocess.run(
         ["git", *args], cwd=repo, check=True, capture_output=True, text=True
@@ -47,7 +50,10 @@ def run(
     author: str = "someone",
     body: str = "Closes #1",
     linked: str = "",
+    reviewed: bool = True,
 ) -> tuple[int, str]:
+    if reviewed:
+        body = f"{body}\n{REVIEWED}"
     env = {
         **os.environ,
         "BASE_SHA": base,
@@ -205,3 +211,34 @@ def test_gate5_trusts_githubs_count_over_the_body(repo: Path) -> None:
     assert sidebar[0] == 0, sidebar[1]
     missing = run(repo, base, head, title="docs: x", body="Closes #99999", linked="0")
     assert missing[0] == 1 and "issue gate" in missing[1]
+
+
+# Scenario: A pull request without a passing Self-review section fails gate 6
+def test_body_without_a_self_review_section_fails(repo: Path) -> None:
+    base = git(repo, "rev-parse", "HEAD")
+    (repo / "README.md").write_text("x\n")
+    head = commit(repo)
+    code, out = run(repo, base, head, reviewed=False)
+    assert code == 1
+    assert "self-review gate" in out
+    assert "scripts/self_review.py render" in out and "skip-self-review" in out
+
+
+def test_a_failed_self_review_does_not_pass_the_gate(repo: Path) -> None:
+    base = git(repo, "rev-parse", "HEAD")
+    (repo / "README.md").write_text("x\n")
+    head = commit(repo)
+    body = "Closes #1\n<!-- self-review:v1 head=0123456789ab verdict=fail -->"
+    code, out = run(repo, base, head, body=body, reviewed=False)
+    assert code == 1
+    assert "self-review gate" in out
+
+
+def test_accepted_self_review_label_and_bots_pass_the_gate(repo: Path) -> None:
+    base = git(repo, "rev-parse", "HEAD")
+    (repo / "README.md").write_text("x\n")
+    head = commit(repo)
+    accepted = "Closes #1\n<!-- self-review:v1 head=0123456789ab verdict=accepted -->"
+    assert run(repo, base, head, body=accepted, reviewed=False)[0] == 0
+    assert run(repo, base, head, labels="skip-self-review", reviewed=False)[0] == 0
+    assert run(repo, base, head, body="", author="dependabot[bot]", reviewed=False)[0] == 0

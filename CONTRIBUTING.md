@@ -29,6 +29,10 @@ Humans, Claude, and Codex use the same workflow. The maintainer merges PRs; agen
    tests, and fill every applicable PR-template field. After any Python edit, run
    `ruff format <file>` and `ruff check --select I --fix <file>`. Ruff is the only formatter
    and import sorter; line length 100 comes from `pyproject.toml`.
+   Then review your own branch before pushing it: `/review-pr self` (Claude), `$review-pr self`
+   (Codex) or the same steps by hand. Fix what it finds locally, record the verdict with
+   `python3 scripts/self_review.py record`, and paste the rendered Self-review section into the
+   PR. The push is refused without it: `.claude/rules/self-review-before-push.md`.
 7. **Review, merge, close.** Fix findings and let the maintainer merge after required checks.
    Every PR closes an issue. Intermediate PRs close their task sub-issue; the PR that delivers
    the capability closes the feature issue (`Closes #N`). `Refs #N` alone never links a PR.
@@ -46,7 +50,10 @@ AGENTS and linked procedures require this sequence. Main's active ruleset requir
 checks, blocks force pushes/deletions, and has no bypass actors. It has zero required approving
 reviews for the sole maintainer; it is not a second-human approval requirement.
 PR gate 5 fails any PR that closes no issue, and the `pr-issue-link` hook stops Claude and
-Codex before they open one. The OpenSpec checker only checks changed paths. It does **not**
+Codex before they open one. `make install` installs a git pre-push hook that refuses a branch
+with no issue number in its name or no passing local self-review for the pushed commit; the
+`branch-issue-link` and `pr-preflight-gate` hooks stop Claude and Codex earlier, and PR gate 6
+fails a PR whose body has no rendered Self-review section. The OpenSpec checker only checks changed paths. It does **not**
 validate a merged planning PR, ancestry, substantive exception reasons, or task-sized commits. These
 remain maintainer review checks until the stronger gate in
 [change 0002](openspec/changes/0002-review-workflow/proposal.md) is merged and implemented.
