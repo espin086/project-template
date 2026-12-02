@@ -53,6 +53,10 @@ commit has no passing verdict.
 - **THEN** the hook SHALL exit 1 and say how to review and record
 - **AND** it SHALL exit 0 once that exact commit has one
 
+#### Scenario: The first push to an empty remote is gated too
+- **WHEN** a branch is pushed and pre-commit names the branch but no pushed commit
+- **THEN** the hook SHALL check the tip of the local branch for a passing verdict
+
 #### Scenario: A branch with no issue number is refused at push
 - **WHEN** the pushed branch is `feat/retry`
 - **THEN** the hook SHALL exit 1 and name the branch form

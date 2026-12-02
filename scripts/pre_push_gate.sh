@@ -5,16 +5,19 @@
 # Applies to people, Claude and Codex alike, because it runs in git, not in an agent.
 # Rules: .claude/rules/issue-linked-branch.md and .claude/rules/self-review-before-push.md.
 #
-# pre-commit sets PRE_COMMIT_REMOTE_BRANCH and PRE_COMMIT_TO_REF only for a real push. Under
-# `make hooks` and in CI (--all-files) nothing is being pushed, so there is nothing to gate.
+# pre-commit sets PRE_COMMIT_REMOTE_BRANCH only for a real push. Under `make hooks` and in CI
+# (--all-files) nothing is being pushed, so there is nothing to gate.
 set -euo pipefail
 
 remote_ref=${PRE_COMMIT_REMOTE_BRANCH:-}
-sha=${PRE_COMMIT_TO_REF:-}
-if [ -z "$remote_ref" ] || [ -z "$sha" ]; then
+if [ -z "$remote_ref" ]; then
   echo "pre-push gate: not a push, skipped."
   exit 0
 fi
+# pre-commit gives no PRE_COMMIT_TO_REF when every commit is new to the remote (the first push
+# to an empty repository). The pushed commit is then the tip of the local branch.
+sha=${PRE_COMMIT_TO_REF:-}
+[ -n "$sha" ] || sha=$(git rev-parse --verify --quiet "${PRE_COMMIT_LOCAL_BRANCH:-HEAD}^{commit}" || git rev-parse HEAD)
 case "$remote_ref" in
   refs/heads/*) branch=${remote_ref#refs/heads/} ;;
   *) exit 0 ;;  # tags and other refs

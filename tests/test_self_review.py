@@ -228,6 +228,20 @@ def test_push_gate_skips_when_nothing_is_being_pushed(repo: Path) -> None:
     assert subprocess.run(["bash", str(GATE)], cwd=repo, env=tag).returncode == 0
 
 
+# Scenario: The first push to an empty remote is gated too
+def test_push_gate_reads_the_local_branch_when_pre_commit_gives_no_commit(repo: Path) -> None:
+    env = {
+        **CLEAN_ENV,
+        "PRE_COMMIT_REMOTE_BRANCH": "refs/heads/feat/12-retry",
+        "PRE_COMMIT_LOCAL_BRANCH": "refs/heads/feat/12-retry",
+    }
+    refused = subprocess.run(["bash", str(GATE)], cwd=repo, capture_output=True, text=True, env=env)
+    assert refused.returncode == 1
+    assert "no self-review recorded" in refused.stderr
+    assert tool(repo, "record", str(write_review(repo))).returncode == 0
+    assert subprocess.run(["bash", str(GATE)], cwd=repo, env=env).returncode == 0
+
+
 # Scenario: An agent is stopped before a push or a pull request without a review
 def test_agent_hook_blocks_push_and_pr_until_the_review_is_recorded(repo: Path) -> None:
     for command in (
