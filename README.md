@@ -1,13 +1,48 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="project-template: one tested Python library, with a CLI, an HTTP API, an MCP server and a terminal UI on top" width="100%">
+  <img src="docs/assets/banner.svg" alt="project-template: start a Python project with the production plumbing already done" width="100%">
 </p>
 
-A Python template that gives a new project a CLI, an HTTP API, an MCP server and a terminal UI over one tested library, with spec-driven changes, CI, a release pipeline and optional OpenTelemetry tracing already wired.
+**Start a new Python project with the plumbing a production service needs already built and tested, so the first week goes into the product instead of setup.**
 
 [![CI](https://github.com/espin086/project-template/actions/workflows/ci.yml/badge.svg)](https://github.com/espin086/project-template/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fespin086%2Fproject-template%2Fbadges%2Fcoverage.json)](https://github.com/espin086/project-template/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/espin086/project-template/actions/workflows/codeql.yml/badge.svg)](https://github.com/espin086/project-template/actions/workflows/codeql.yml)
 [![License](https://img.shields.io/github/license/espin086/project-template)](https://github.com/espin086/project-template/blob/main/LICENSE)
+
+## Why it matters
+
+Every new project needs the same groundwork before it does anything useful: a command line, an API,
+tests, CI, a release pipeline, tracing and guardrails for the AI coding agents that now write much of
+the code. Done by hand, that takes days per project, and each project ends up a little different, so
+fixes in one never reach the others. project-template ships all of it wired and tested. A new project
+passes its full quality gate on the first commit, and a weekly pull request carries template fixes into
+every project built from it.
+
+## What you can do with it
+
+| You want to | project-template gives you |
+|---|---|
+| Start a new project in minutes | One `gh repo create` and one rename script. The package, container image, badges and banner all follow the new name |
+| Reach people wherever they work | One tested library offered four ways: a command line, an HTTP API, an MCP server that AI assistants can call, and a terminal app |
+| Let AI coding agents help without lowering the bar | Claude Code and Codex rules, hooks and review passes, and pull request gates that require a written spec and green checks |
+| Ship a release from a version bump | PyPI, Docker Hub, GHCR, a GitHub release and a Homebrew formula from one workflow |
+| See what a running service is doing | OpenTelemetry traces and metrics on every surface, off until you point it at a collector |
+| Keep every project current | A weekly sync pull request that brings template improvements into each project, with project files protected |
+| Present work with one look | A shared banner, badge palette, terminal themes and a [README standard](docs/README-STANDARD.md) |
+
+## See it in action
+
+The terminal app over the same functions the command line, the API and the MCP server call:
+
+![The terminal UI in the dark theme](docs/assets/tui-dark.svg)
+
+Projects built from this template and in use today:
+[propertybot](https://github.com/espin086/propertybot) (real estate investment analysis),
+[refinery](https://github.com/espin086/refinery) (training data for language models),
+[rodents](https://github.com/espin086/rodents) (keeps a computer awake) and
+[econometrics](https://github.com/espin086/econometrics) (time-series models).
+
+## Get started
 
 ```bash
 gh repo create <you>/<name> --template espin086/project-template --private --clone
@@ -16,6 +51,15 @@ python scripts/rename.py <name> --owner <you>   # renames package, image, badges
 make install                                    # uv env from the lock file, pre-commit hooks
 make check                                      # ruff, mypy, pytest, openspec validate
 ```
+
+[QUICKSTART](QUICKSTART.md) walks from a new copy to a running app.
+
+## How it works
+
+The logic lives in one library with pure functions in `core/`. The command line, the HTTP API, the
+MCP server and the terminal app are thin adapters over it, so a feature is written and tested once and
+shows up everywhere. Architecture tests keep the adapters thin, and `make check` runs lint, strict type
+checks, tests with a coverage floor and spec validation before anything merges.
 
 **Built with**
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
@@ -31,7 +75,7 @@ make check                                      # ruff, mypy, pytest, openspec v
 ![OpenSpec](https://img.shields.io/badge/OpenSpec-444444)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white)
 
-## What you get
+### Every surface, with a command that proves it
 
 Each row has a command that proves it, run from a checkout after `make install`.
 
@@ -46,10 +90,19 @@ Each row has a command that proves it, run from a checkout after `make install`.
 | Quality gate | lint, types, tests with a coverage floor, OpenSpec validation | `make check` |
 | Release | PyPI, Docker Hub, GHCR and a GitHub release from a version bump | [release runbook](docs/runbooks/release.md) |
 
-Cloud deploy buttons arrive with changes 0003 and 0004. Until then the template runs locally and
-as a container image.
+## Status and roadmap
 
-## Terminal UI
+In use: the projects listed above were built from it and receive its weekly sync. Next on the
+roadmap, each written up as an OpenSpec change under `openspec/changes/`:
+
+- **Settings and a doctor command** (change 0003): one place for configuration and a check that
+  explains what is missing.
+- **Cloud deployment** (change 0004): one-click deploys to a cloud host. Until then the template runs
+  locally and as a container image.
+
+## For developers
+
+### Terminal UI
 
 `uv run project-template tui` opens a full-screen app over the same public functions the CLI,
 the HTTP API and the MCP server call. Add `--light` for the light theme.
@@ -70,14 +123,14 @@ holds each text color to a 4.5 to 1 contrast ratio. To rebrand, change the hex v
 file. The color table, the layout rules and the practices for adding a screen are in
 [docs/TUI.md](docs/TUI.md).
 
-## Read next
+### Read next
 
 - [QUICKSTART](QUICKSTART.md) from a new copy to a running app
 - [Runbooks](docs/runbooks/README.md) deploy, rollback, incident, rotate-secret, release
 - [CHANGELOG](CHANGELOG.md), [CONTRIBUTING](CONTRIBUTING.md) and [SECURITY](SECURITY.md)
 - [Observability](docs/OBSERVABILITY.md), [Releasing](docs/RELEASING.md), [Project home page](site/index.html)
 
-## Install a project built from this template
+### Install a project built from this template
 
 Replace `project-template` with the project's name. The adapters are optional extras: `api`
 for `serve` (FastAPI and uvicorn), `mcp` for `mcp` (the MCP server), `tui` for `tui` (the terminal UI), `all` for all three. Without
@@ -102,7 +155,7 @@ Claude Code and Codex in `docs/MCP.md`. `project-template serve` binds `127.0.0.
 in a container pass `serve --host 0.0.0.0` and publish the port. `project-template tui` needs an
 interactive terminal; see `docs/TUI.md`.
 
-## Shared context
+### Shared context
 
 `context-lake/` is a plain folder, empty in the template (it holds only `.gitkeep`). A
 project decides how to fill it: copy decision pages in, or keep a lake elsewhere and point
@@ -110,7 +163,7 @@ agents at it. The package, the image and CI never need it. See
 [context setup](docs/CONTEXT-LAKE.md), and [migrating](docs/MIGRATING.md) for a project
 that still has the old submodule.
 
-## How work flows
+### How work flows
 
 | Step | Tool | Enforced by |
 |---|---|---|
@@ -122,7 +175,7 @@ that still has the old submodule.
 | Release | bump `__about__.py` + CHANGELOG (`/release`) | `release.yml`, version-gated |
 | Evolve | weekly `template-sync.yml` PR | `.templatesyncignore` protects project files |
 
-## Layout
+### Layout
 
 ```
 src/project_template/   core/ (pure logic)  cli/ rest/ mcp_server/ tui/ (thin adapters)  __about__.py (version)
@@ -134,12 +187,17 @@ context-lake/           optional folder: decisions, rules, templates (empty in t
 Dockerfile compose.yaml Makefile .pre-commit-config.yaml
 ```
 
-## Docs
+### Docs
 
 - `CONTRIBUTING.md` the loop from idea to merged PR
 - `docs/RELEASING.md` release flow, one-time setup and the Homebrew tap
 - `docs/MCP.md` the MCP server for Claude Code and Codex
 - `docs/TUI.md` the terminal UI: standard colors, look and feel, practices
+- `docs/README-STANDARD.md` the value-first README layout, palette and badges every project follows
 - `docs/OBSERVABILITY.md` the spans and metrics each surface emits
 - `docs/HARNESS.md` what each hook, agent, skill and rule does and why it is small
 - `SECURITY.md` what every PR is checked for
+
+## License
+
+[MIT](LICENSE)
