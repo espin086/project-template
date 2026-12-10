@@ -9,6 +9,9 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ### Added
 
+- README standard (`docs/README-STANDARD.md`): every project README leads with the value it adds (why it
+  matters, what you can do with it, see it in action), then setup and technical detail, in one shared palette.
+  The template's own README follows it and `tests/test_readme.py` enforces the order (#56).
 - Terminal UI: `project-template tui` opens a Textual app over the public API, installed with the new `tui`
   extra (`all` includes it). `--light` starts in the light theme; Ctrl+T switches. Without the extra the
   command exits 3 with the install line.
