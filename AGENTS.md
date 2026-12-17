@@ -16,6 +16,9 @@ any, lives in the `context-lake/` folder, not in this file.
    rules automatically; Codex must read them explicitly, including path-scoped rules.
 4. Skills (`lake`, `propose`, `ship`, `review-pr`, `release`) carry the procedures.
    Claude uses `/name`; Codex can invoke `$name`. Commands/tools differ; procedures are shared.
+5. For UI or UX work, read [docs/UI-UX.md](docs/UI-UX.md) for the shared UI/UX template and
+   design-system references. Follow [docs/TUI.md](docs/TUI.md) for the Textual implementation.
+   If the external template is inaccessible, use local docs and record that limitation.
 
 ## Commands
 
