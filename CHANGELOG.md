@@ -9,6 +9,8 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ### Added
 
+- UI/UX template references in the README, quickstart, agent read order and terminal UI docs,
+  with a shared guide in `docs/UI-UX.md` explaining access and the existing Textual guidance (#59).
 - README standard (`docs/README-STANDARD.md`): every project README leads with the value it adds (why it
   matters, what you can do with it, see it in action), then setup and technical detail, in one shared palette.
   The template's own README follows it and `tests/test_readme.py` enforces the order (#56).

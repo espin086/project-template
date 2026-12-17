@@ -65,6 +65,9 @@ Hello, JJ.
 Ctrl+T switches between the dark and light theme, F1 lists the keys and Ctrl+Q quits. The colors
 and the practices behind the screen are in [docs/TUI.md](docs/TUI.md).
 
+Before designing a new interface, read the [UI/UX reference guide](docs/UI-UX.md) for the
+shared UI/UX template, design system and sample screen (repository access required).
+
 ## Stage 3: See a trace
 
 Needs Docker for the local Grafana stack, and the `otel` extra (already installed by the

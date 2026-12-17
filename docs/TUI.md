@@ -1,5 +1,8 @@
 # Terminal UI
 
+For the shared UI/UX template, design system and sample screen, start with the
+[UI/UX reference guide](UI-UX.md). This page covers the Textual implementation and its themes.
+
 The `tui` extra gives a project a full-screen terminal app built on
 [Textual](https://textual.textualize.io/). It calls the same public functions as the CLI, the
 HTTP API and the MCP server, so a person at a keyboard gets the same answers an agent or a

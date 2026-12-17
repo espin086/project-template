@@ -102,6 +102,12 @@ roadmap, each written up as an OpenSpec change under `openspec/changes/`:
 
 ## For developers
 
+### UI and UX template
+
+Start interface work with the shared [UI/UX template](https://github.com/espin086/ui-ux-designs-)
+(repository access required). The [UI/UX reference guide](docs/UI-UX.md) links to its design
+system and sample screen, and explains how to use it alongside this project's terminal UI.
+
 ### Terminal UI
 
 `uv run project-template tui` opens a full-screen app over the same public functions the CLI,
