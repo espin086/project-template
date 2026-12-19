@@ -134,7 +134,7 @@ file. The color table, the layout rules and the practices for adding a screen ar
 - [QUICKSTART](QUICKSTART.md) from a new copy to a running app
 - [Runbooks](docs/runbooks/README.md) deploy, rollback, incident, rotate-secret, release
 - [CHANGELOG](CHANGELOG.md), [CONTRIBUTING](CONTRIBUTING.md) and [SECURITY](SECURITY.md)
-- [Observability](docs/OBSERVABILITY.md), [Releasing](docs/RELEASING.md), [Project home page](site/index.html)
+- [Observability](docs/OBSERVABILITY.md), [Releasing](docs/RELEASING.md), [Infrastructure and app in one repo](docs/INFRASTRUCTURE.md), [Project home page](site/index.html)
 
 ### Install a project built from this template
 
