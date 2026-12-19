@@ -25,6 +25,9 @@ changing a connection URL alone is not portability. Keep public core independent
 private hosted extensions and secrets. Qualify tenant isolation, restore, auth and
 operational ownership before enterprise deployment.
 
+Where infrastructure code lives and how its pipelines relate to the application's is in
+[INFRASTRUCTURE](INFRASTRUCTURE.md).
+
 ## Workflow artifacts
 
 Existing `.github/workflows/ci.yml` runs tests/builds. Existing `release.yml` calls those checks

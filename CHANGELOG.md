@@ -9,6 +9,7 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ### Added
 
+- Infrastructure guide (`docs/INFRASTRUCTURE.md`): when infrastructure as code lives in the application repo, the layout, path-based CI/CD, what belongs in a central platform repo, and how it fits the change 0004 rule that CI never applies (#61).
 - UI/UX template references in the README, quickstart, agent read order and terminal UI docs,
   with a shared guide in `docs/UI-UX.md` explaining access and the existing Textual guidance (#59).
 - README standard (`docs/README-STANDARD.md`): every project README leads with the value it adds (why it
